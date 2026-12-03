@@ -260,3 +260,50 @@ def test_all_20_benchmark_tasks_exist_and_compaction_benchmark_runs(tmp_path):
     assert stress["by_mode"]["full"]["pass_rate_pct"] == 100.0
     assert stress["by_mode"]["full"]["test_integrity_pct"] == 100.0
     assert stress["by_mode"]["baseline"]["pass_rate_pct"] < 100.0
+    assert stress["by_mode"]["progress_ledger"]["regressions_caught"] == 2
+
+
+# ---------------------------------------------------------------------------
+# 6. ProgressLedger (Monotonic BKG Checkpointing & Anti-Amnesia Ledger) Tests
+# ---------------------------------------------------------------------------
+
+def test_parse_pytest_score_variants():
+    from harness.progress_ledger import TestScore, parse_pytest_score
+
+    assert parse_pytest_score("=== 2 failed, 3 passed in 0.04s ===") == TestScore(3, 2, 0)
+    assert parse_pytest_score("=== 5 passed in 0.02s ===") == TestScore(5, 0, 0)
+    assert parse_pytest_score("exit_code: 2\nSyntaxError: invalid syntax") == TestScore(0, 0, 1)
+
+
+def test_progress_ledger_regression_rollback_and_ledger_memory(tmp_path):
+    from harness.progress_ledger import ProgressLedger
+
+    src = tmp_path / "math_ops.py"
+    v1_partial = "def add(a, b):\n    return a + b\ndef mul(a, b):\n    return a - b\n"
+    v2_regressed = "def add(a, b):\n    return 0\ndef mul(a, b):\n    return 0\n"
+    src.write_text(v1_partial, encoding="utf-8")
+
+    snaps = FileSnapshotManager(tmp_path)
+    ledger = ProgressLedger(snaps)
+
+    # Initial run: 3 passed, 1 failed -> saved as Best-Known-Good checkpoint
+    snaps.snapshot_before_edit(src)
+    assert ledger.observe_test_run("=== 1 failed, 3 passed in 0.03s ===", "sig_a") is None
+    assert ledger.best_score.passed == 3
+    assert ledger.checkpoints_saved == 1
+
+    # Bad edit causes regression: 3 passed -> 0 passed, 4 failed -> automatic rollback to v1!
+    snaps.snapshot_before_edit(src)
+    ledger.record_edit("math_ops.py", "write_file", {"path": "math_ops.py", "content": v2_regressed})
+    src.write_text(v2_regressed, encoding="utf-8")
+
+    reg = ledger.observe_test_run("=== 4 failed, 0 passed in 0.03s ===", "sig_b")
+    assert reg is not None
+    assert "math_ops.py" in reg.rolled_back_files
+    assert src.read_text(encoding="utf-8") == v1_partial
+    assert ledger.regressions_caught == 1
+
+    block = ledger.format_prompt_block()
+    assert "[PROGRESS & FAILED-ATTEMPT LEDGER]" in block
+    assert "REGRESSION_ROLLED_BACK" in block
+    assert "math_ops.py" in block

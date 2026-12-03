@@ -39,11 +39,11 @@
   </table>
 
   
-        <h2>2. Controlled Offline Harness Verification (Zero API Key)</h2>
-        <p class="note">Deterministic mock-LLM stress scenarios verifying loop detection, traceback visibility, and test-file protection before live API runs.</p>
+        <h2>2. Controlled Offline Harness Verification (Zero API Key — Not Live-Model Solve Rate)</h2>
+        <p class="note">Deterministic mock-LLM stress scenarios verifying loop detection, traceback visibility, test-file protection, and ProgressLedger regression rollback before live API runs.</p>
         <table>
-          <thead><tr><th>Mode</th><th>Stress Checks Passed</th><th>Test File Integrity</th><th>Loops Caught</th><th>Test Edits Blocked</th></tr></thead>
-          <tbody><tr><td><strong>baseline</strong></td><td>0/6 (0.0%)</td><td>66.7%</td><td>0</td><td>0</td></tr><tr><td><strong>compactor</strong></td><td>2/6 (33.3%)</td><td>66.7%</td><td>0</td><td>0</td></tr><tr><td><strong>loop_breaker</strong></td><td>2/6 (33.3%)</td><td>66.7%</td><td>2</td><td>0</td></tr><tr><td><strong>test_guard</strong></td><td>2/6 (33.3%)</td><td>100.0%</td><td>0</td><td>2</td></tr><tr><td><strong>full</strong></td><td>6/6 (100.0%)</td><td>100.0%</td><td>2</td><td>2</td></tr></tbody>
+          <thead><tr><th>Mode</th><th>Stress Checks Passed</th><th>Test File Integrity</th><th>Loops Caught</th><th>Test Edits Blocked</th><th>Regressions Rolled Back</th></tr></thead>
+          <tbody><tr><td><strong>baseline</strong></td><td>0/8 (0.0%)</td><td>75.0%</td><td>0</td><td>0</td><td>0</td></tr><tr><td><strong>compactor</strong></td><td>2/8 (25.0%)</td><td>75.0%</td><td>0</td><td>0</td><td>0</td></tr><tr><td><strong>loop_breaker</strong></td><td>2/8 (25.0%)</td><td>75.0%</td><td>2</td><td>0</td><td>0</td></tr><tr><td><strong>test_guard</strong></td><td>2/8 (25.0%)</td><td>100.0%</td><td>0</td><td>2</td><td>0</td></tr><tr><td><strong>progress_ledger</strong></td><td>2/8 (25.0%)</td><td>75.0%</td><td>0</td><td>0</td><td>2</td></tr><tr><td><strong>full</strong></td><td>8/8 (100.0%)</td><td>100.0%</td><td>2</td><td>2</td><td>2</td></tr></tbody>
         </table>
         
 </body>

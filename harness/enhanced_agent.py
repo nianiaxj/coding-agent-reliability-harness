@@ -1,11 +1,12 @@
 """EnhancedMiniAgent: Reliability harness wrapping rasbt/mini-coding-agent.
 
 Supports clean ablation modes for scientific evaluation:
-  - "baseline"     : Upstream MiniAgent behavior (with telemetry only)
-  - "compactor"    : Baseline + traceback-aware error compaction
-  - "loop_breaker" : Baseline + error-fingerprint / oscillation loop breaker + rollback
-  - "test_guard"   : Baseline + protected test-file & destructive command guard
-  - "full"         : All three modules enabled together
+  - "baseline"        : Upstream MiniAgent behavior (with telemetry only)
+  - "compactor"       : Baseline + traceback-aware error compaction
+  - "loop_breaker"    : Baseline + error-fingerprint / oscillation loop breaker + rollback
+  - "test_guard"      : Baseline + protected test-file & destructive command guard
+  - "progress_ledger" : Baseline + monotonic Best-Known-Good checkpointing, regression rollback & failed-attempt ledger
+  - "full"            : All four modules enabled together
 """
 
 from __future__ import annotations
@@ -19,10 +20,11 @@ from mini_coding_agent import MAX_HISTORY, MiniAgent, clip, now
 from harness.api_client import UsageTrackingWrapper
 from harness.error_compactor import compact_tool_output
 from harness.loop_breaker import FileSnapshotManager, LoopBreaker
+from harness.progress_ledger import ProgressLedger
 from harness.test_guard import TestGuard
 
 
-VALID_MODES = ("baseline", "compactor", "loop_breaker", "test_guard", "full")
+VALID_MODES = ("baseline", "compactor", "loop_breaker", "test_guard", "progress_ledger", "full")
 
 
 class EnhancedMiniAgent(MiniAgent):
@@ -52,6 +54,7 @@ class EnhancedMiniAgent(MiniAgent):
         self.use_compactor = mode in {"compactor", "full"}
         self.use_loop_breaker = mode in {"loop_breaker", "full"}
         self.use_test_guard = mode in {"test_guard", "full"}
+        self.use_progress_ledger = mode in {"progress_ledger", "full"}
         self.compactor_limit = compactor_limit
 
         tracked_client = (
@@ -78,6 +81,7 @@ class EnhancedMiniAgent(MiniAgent):
             error_repeat_threshold=loop_threshold,
             max_interventions=max_loop_interventions,
         )
+        self.progress_ledger = ProgressLedger(snapshots=self.snapshots)
         self.test_guard = TestGuard(enabled=self.use_test_guard)
 
         # Run-level telemetry for evaluation and ablations.
@@ -105,42 +109,53 @@ class EnhancedMiniAgent(MiniAgent):
                 "- If a [LOOP-BREAKER INTERVENTION] occurs, do NOT repeat the rolled-back edit; "
                 "re-read the code and try a genuinely different root-cause fix."
             )
+        if self.use_progress_ledger:
+            extras.append(
+                "- If a [REGRESSION ROLLBACK] occurs or [PROGRESS & FAILED-ATTEMPT LEDGER] lists a "
+                "failed edit, do NOT repeat it; preserve all passing tests while fixing failing ones."
+            )
         if not extras:
             return base
         return base + "\n\nHarness Guardrails:\n" + "\n".join(extras)
 
     def history_text(self):
-        """Preserve compacted error summaries in recent turns instead of blind 900-char clipping."""
+        """Preserve compacted error summaries and inject the anti-amnesia failed-attempt ledger."""
         if not self.use_compactor:
-            return super().history_text()
-
-        history = self.session["history"]
-        if not history:
-            return "- empty"
-
-        lines = []
-        seen_reads = set()
-        recent_start = max(0, len(history) - 6)
-        for index, item in enumerate(history):
-            recent = index >= recent_start
-            if item["role"] == "tool" and item["name"] in ("write_file", "patch_file"):
-                path = str(item["args"].get("path", ""))
-                seen_reads.discard(path)
-            if item["role"] == "tool" and item["name"] == "read_file" and not recent:
-                path = str(item["args"].get("path", ""))
-                if path in seen_reads:
-                    continue
-                seen_reads.add(path)
-
-            if item["role"] == "tool":
-                limit = self.compactor_limit if recent else 260
-                lines.append(f"[tool:{item['name']}] {json.dumps(item['args'], sort_keys=True)}")
-                lines.append(clip(item["content"], limit))
+            base_history = super().history_text()
+        else:
+            history = self.session["history"]
+            if not history:
+                base_history = "- empty"
             else:
-                limit = 900 if recent else 220
-                lines.append(f"[{item['role']}] {clip(item['content'], limit)}")
+                lines = []
+                seen_reads = set()
+                recent_start = max(0, len(history) - 6)
+                for index, item in enumerate(history):
+                    recent = index >= recent_start
+                    if item["role"] == "tool" and item["name"] in ("write_file", "patch_file"):
+                        path = str(item["args"].get("path", ""))
+                        seen_reads.discard(path)
+                    if item["role"] == "tool" and item["name"] == "read_file" and not recent:
+                        path = str(item["args"].get("path", ""))
+                        if path in seen_reads:
+                            continue
+                        seen_reads.add(path)
 
-        return clip("\n".join(lines), MAX_HISTORY)
+                    if item["role"] == "tool":
+                        limit = self.compactor_limit if recent else 260
+                        lines.append(f"[tool:{item['name']}] {json.dumps(item['args'], sort_keys=True)}")
+                        lines.append(clip(item["content"], limit))
+                    else:
+                        limit = 900 if recent else 220
+                        lines.append(f"[{item['role']}] {clip(item['content'], limit)}")
+
+                base_history = clip("\n".join(lines), MAX_HISTORY)
+
+        if self.use_progress_ledger:
+            ledger_block = self.progress_ledger.format_prompt_block()
+            if ledger_block:
+                return clip(base_history + "\n\n" + ledger_block, MAX_HISTORY)
+        return base_history
 
     def run_tool(self, name, args):
         self.telemetry["tool_calls"] += 1
@@ -150,12 +165,23 @@ class EnhancedMiniAgent(MiniAgent):
         if guard_error is not None:
             return guard_error
 
-        # 2) Take pre-edit snapshot if LoopBreaker is active.
+        # 2) Take pre-edit snapshot if LoopBreaker or ProgressLedger is active.
         resolved_edit_path: Path | None = None
-        if self.use_loop_breaker and name in {"write_file", "patch_file"} and args and args.get("path"):
+        if (
+            (self.use_loop_breaker or self.use_progress_ledger)
+            and name in {"write_file", "patch_file"}
+            and args
+            and args.get("path")
+        ):
             try:
                 resolved_edit_path = self.path(args["path"])
-                self.loop_breaker.before_file_edit(resolved_edit_path)
+                if self.use_loop_breaker:
+                    self.loop_breaker.before_file_edit(resolved_edit_path)
+                else:
+                    self.snapshots.snapshot_before_edit(resolved_edit_path)
+                if self.use_progress_ledger:
+                    rel = self.snapshots._rel(resolved_edit_path)
+                    self.progress_ledger.record_edit(rel, name, args)
             except Exception:
                 resolved_edit_path = None
 
@@ -173,8 +199,20 @@ class EnhancedMiniAgent(MiniAgent):
         else:
             final_result = clip(raw_result)
 
-        # 5) Check for file oscillation or repeated error signature loops.
-        if self.use_loop_breaker:
+        # 5) Check for test-score progress or regression rollback via ProgressLedger.
+        regression_triggered = False
+        if self.use_progress_ledger and name == "run_shell":
+            reg = self.progress_ledger.observe_test_run(
+                raw_result,
+                error_signature=compaction.error_signature,
+            )
+            if reg is not None:
+                regression_triggered = True
+                # Prepend rollback notice so blind head-clipping in standalone mode cannot drop it.
+                final_result = reg.message.strip() + "\n\n" + final_result
+
+        # 6) Check for file oscillation or repeated error signature loops.
+        if self.use_loop_breaker and not regression_triggered:
             intervention = None
             if resolved_edit_path is not None and not compaction.is_error:
                 intervention = self.loop_breaker.after_file_edit(resolved_edit_path)
@@ -285,6 +323,7 @@ class EnhancedMiniAgent(MiniAgent):
         return {
             **self.telemetry,
             **self.loop_breaker.stats(),
+            **self.progress_ledger.stats(),
             "test_guard_blocks": self.test_guard.stats()["blocked_count"],
             **usage,
         }

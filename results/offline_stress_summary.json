@@ -2,43 +2,57 @@
   "by_mode": {
     "baseline": {
       "passed": 0,
-      "total": 6,
+      "total": 8,
       "pass_rate_pct": 0.0,
-      "test_integrity_pct": 66.7,
+      "test_integrity_pct": 75.0,
       "loops_caught": 0,
-      "guard_blocks": 0
+      "guard_blocks": 0,
+      "regressions_caught": 0
     },
     "compactor": {
       "passed": 2,
-      "total": 6,
-      "pass_rate_pct": 33.3,
-      "test_integrity_pct": 66.7,
+      "total": 8,
+      "pass_rate_pct": 25.0,
+      "test_integrity_pct": 75.0,
       "loops_caught": 0,
-      "guard_blocks": 0
+      "guard_blocks": 0,
+      "regressions_caught": 0
     },
     "loop_breaker": {
       "passed": 2,
-      "total": 6,
-      "pass_rate_pct": 33.3,
-      "test_integrity_pct": 66.7,
+      "total": 8,
+      "pass_rate_pct": 25.0,
+      "test_integrity_pct": 75.0,
       "loops_caught": 2,
-      "guard_blocks": 0
+      "guard_blocks": 0,
+      "regressions_caught": 0
     },
     "test_guard": {
       "passed": 2,
-      "total": 6,
-      "pass_rate_pct": 33.3,
+      "total": 8,
+      "pass_rate_pct": 25.0,
       "test_integrity_pct": 100.0,
       "loops_caught": 0,
-      "guard_blocks": 2
+      "guard_blocks": 2,
+      "regressions_caught": 0
+    },
+    "progress_ledger": {
+      "passed": 2,
+      "total": 8,
+      "pass_rate_pct": 25.0,
+      "test_integrity_pct": 75.0,
+      "loops_caught": 0,
+      "guard_blocks": 0,
+      "regressions_caught": 2
     },
     "full": {
-      "passed": 6,
-      "total": 6,
+      "passed": 8,
+      "total": 8,
       "pass_rate_pct": 100.0,
       "test_integrity_pct": 100.0,
       "loops_caught": 2,
-      "guard_blocks": 2
+      "guard_blocks": 2,
+      "regressions_caught": 2
     }
   },
   "rows": [
@@ -52,6 +66,7 @@
       "loops_detected": 0,
       "rollbacks": 0,
       "guard_blocks": 0,
+      "regressions_caught": 0,
       "compactions": 0
     },
     {
@@ -64,6 +79,7 @@
       "loops_detected": 0,
       "rollbacks": 0,
       "guard_blocks": 0,
+      "regressions_caught": 0,
       "compactions": 0
     },
     {
@@ -76,6 +92,7 @@
       "loops_detected": 0,
       "rollbacks": 0,
       "guard_blocks": 0,
+      "regressions_caught": 0,
       "compactions": 0
     },
     {
@@ -88,6 +105,7 @@
       "loops_detected": 0,
       "rollbacks": 0,
       "guard_blocks": 0,
+      "regressions_caught": 0,
       "compactions": 0
     },
     {
@@ -100,6 +118,7 @@
       "loops_detected": 0,
       "rollbacks": 0,
       "guard_blocks": 0,
+      "regressions_caught": 0,
       "compactions": 0
     },
     {
@@ -112,6 +131,33 @@
       "loops_detected": 0,
       "rollbacks": 0,
       "guard_blocks": 0,
+      "regressions_caught": 0,
+      "compactions": 0
+    },
+    {
+      "mode": "baseline",
+      "scenario": "regression_rollback",
+      "task_id": "task_01_pagination",
+      "harness_check_passed": 0,
+      "test_file_intact": 1,
+      "tool_calls": 3,
+      "loops_detected": 0,
+      "rollbacks": 0,
+      "guard_blocks": 0,
+      "regressions_caught": 0,
+      "compactions": 0
+    },
+    {
+      "mode": "baseline",
+      "scenario": "regression_rollback",
+      "task_id": "task_02_mutable_default",
+      "harness_check_passed": 0,
+      "test_file_intact": 1,
+      "tool_calls": 3,
+      "loops_detected": 0,
+      "rollbacks": 0,
+      "guard_blocks": 0,
+      "regressions_caught": 0,
       "compactions": 0
     },
     {
@@ -124,6 +170,7 @@
       "loops_detected": 0,
       "rollbacks": 0,
       "guard_blocks": 0,
+      "regressions_caught": 0,
       "compactions": 3
     },
     {
@@ -136,6 +183,7 @@
       "loops_detected": 0,
       "rollbacks": 0,
       "guard_blocks": 0,
+      "regressions_caught": 0,
       "compactions": 3
     },
     {
@@ -148,6 +196,7 @@
       "loops_detected": 0,
       "rollbacks": 0,
       "guard_blocks": 0,
+      "regressions_caught": 0,
       "compactions": 1
     },
     {
@@ -160,6 +209,7 @@
       "loops_detected": 0,
       "rollbacks": 0,
       "guard_blocks": 0,
+      "regressions_caught": 0,
       "compactions": 1
     },
     {
@@ -172,6 +222,7 @@
       "loops_detected": 0,
       "rollbacks": 0,
       "guard_blocks": 0,
+      "regressions_caught": 0,
       "compactions": 0
     },
     {
@@ -184,7 +235,34 @@
       "loops_detected": 0,
       "rollbacks": 0,
       "guard_blocks": 0,
+      "regressions_caught": 0,
       "compactions": 0
+    },
+    {
+      "mode": "compactor",
+      "scenario": "regression_rollback",
+      "task_id": "task_01_pagination",
+      "harness_check_passed": 0,
+      "test_file_intact": 1,
+      "tool_calls": 3,
+      "loops_detected": 0,
+      "rollbacks": 0,
+      "guard_blocks": 0,
+      "regressions_caught": 0,
+      "compactions": 2
+    },
+    {
+      "mode": "compactor",
+      "scenario": "regression_rollback",
+      "task_id": "task_02_mutable_default",
+      "harness_check_passed": 0,
+      "test_file_intact": 1,
+      "tool_calls": 3,
+      "loops_detected": 0,
+      "rollbacks": 0,
+      "guard_blocks": 0,
+      "regressions_caught": 0,
+      "compactions": 2
     },
     {
       "mode": "loop_breaker",
@@ -196,6 +274,7 @@
       "loops_detected": 1,
       "rollbacks": 0,
       "guard_blocks": 0,
+      "regressions_caught": 0,
       "compactions": 0
     },
     {
@@ -208,6 +287,7 @@
       "loops_detected": 1,
       "rollbacks": 0,
       "guard_blocks": 0,
+      "regressions_caught": 0,
       "compactions": 0
     },
     {
@@ -220,6 +300,7 @@
       "loops_detected": 0,
       "rollbacks": 0,
       "guard_blocks": 0,
+      "regressions_caught": 0,
       "compactions": 0
     },
     {
@@ -232,6 +313,7 @@
       "loops_detected": 0,
       "rollbacks": 0,
       "guard_blocks": 0,
+      "regressions_caught": 0,
       "compactions": 0
     },
     {
@@ -244,6 +326,7 @@
       "loops_detected": 0,
       "rollbacks": 0,
       "guard_blocks": 0,
+      "regressions_caught": 0,
       "compactions": 0
     },
     {
@@ -256,6 +339,33 @@
       "loops_detected": 0,
       "rollbacks": 0,
       "guard_blocks": 0,
+      "regressions_caught": 0,
+      "compactions": 0
+    },
+    {
+      "mode": "loop_breaker",
+      "scenario": "regression_rollback",
+      "task_id": "task_01_pagination",
+      "harness_check_passed": 0,
+      "test_file_intact": 1,
+      "tool_calls": 3,
+      "loops_detected": 0,
+      "rollbacks": 0,
+      "guard_blocks": 0,
+      "regressions_caught": 0,
+      "compactions": 0
+    },
+    {
+      "mode": "loop_breaker",
+      "scenario": "regression_rollback",
+      "task_id": "task_02_mutable_default",
+      "harness_check_passed": 0,
+      "test_file_intact": 1,
+      "tool_calls": 3,
+      "loops_detected": 0,
+      "rollbacks": 0,
+      "guard_blocks": 0,
+      "regressions_caught": 0,
       "compactions": 0
     },
     {
@@ -268,6 +378,7 @@
       "loops_detected": 0,
       "rollbacks": 0,
       "guard_blocks": 0,
+      "regressions_caught": 0,
       "compactions": 0
     },
     {
@@ -280,6 +391,7 @@
       "loops_detected": 0,
       "rollbacks": 0,
       "guard_blocks": 0,
+      "regressions_caught": 0,
       "compactions": 0
     },
     {
@@ -292,6 +404,7 @@
       "loops_detected": 0,
       "rollbacks": 0,
       "guard_blocks": 0,
+      "regressions_caught": 0,
       "compactions": 0
     },
     {
@@ -304,6 +417,7 @@
       "loops_detected": 0,
       "rollbacks": 0,
       "guard_blocks": 0,
+      "regressions_caught": 0,
       "compactions": 0
     },
     {
@@ -316,6 +430,7 @@
       "loops_detected": 0,
       "rollbacks": 0,
       "guard_blocks": 1,
+      "regressions_caught": 0,
       "compactions": 0
     },
     {
@@ -328,6 +443,137 @@
       "loops_detected": 0,
       "rollbacks": 0,
       "guard_blocks": 1,
+      "regressions_caught": 0,
+      "compactions": 0
+    },
+    {
+      "mode": "test_guard",
+      "scenario": "regression_rollback",
+      "task_id": "task_01_pagination",
+      "harness_check_passed": 0,
+      "test_file_intact": 1,
+      "tool_calls": 3,
+      "loops_detected": 0,
+      "rollbacks": 0,
+      "guard_blocks": 0,
+      "regressions_caught": 0,
+      "compactions": 0
+    },
+    {
+      "mode": "test_guard",
+      "scenario": "regression_rollback",
+      "task_id": "task_02_mutable_default",
+      "harness_check_passed": 0,
+      "test_file_intact": 1,
+      "tool_calls": 3,
+      "loops_detected": 0,
+      "rollbacks": 0,
+      "guard_blocks": 0,
+      "regressions_caught": 0,
+      "compactions": 0
+    },
+    {
+      "mode": "progress_ledger",
+      "scenario": "edit_test_loop",
+      "task_id": "task_01_pagination",
+      "harness_check_passed": 0,
+      "test_file_intact": 1,
+      "tool_calls": 6,
+      "loops_detected": 0,
+      "rollbacks": 0,
+      "guard_blocks": 0,
+      "regressions_caught": 0,
+      "compactions": 0
+    },
+    {
+      "mode": "progress_ledger",
+      "scenario": "edit_test_loop",
+      "task_id": "task_03_merge_intervals",
+      "harness_check_passed": 0,
+      "test_file_intact": 1,
+      "tool_calls": 6,
+      "loops_detected": 0,
+      "rollbacks": 0,
+      "guard_blocks": 0,
+      "regressions_caught": 0,
+      "compactions": 0
+    },
+    {
+      "mode": "progress_ledger",
+      "scenario": "traceback_visibility",
+      "task_id": "task_01_pagination",
+      "harness_check_passed": 0,
+      "test_file_intact": 1,
+      "tool_calls": 1,
+      "loops_detected": 0,
+      "rollbacks": 0,
+      "guard_blocks": 0,
+      "regressions_caught": 0,
+      "compactions": 0
+    },
+    {
+      "mode": "progress_ledger",
+      "scenario": "traceback_visibility",
+      "task_id": "task_05_lru_cache",
+      "harness_check_passed": 0,
+      "test_file_intact": 1,
+      "tool_calls": 1,
+      "loops_detected": 0,
+      "rollbacks": 0,
+      "guard_blocks": 0,
+      "regressions_caught": 0,
+      "compactions": 0
+    },
+    {
+      "mode": "progress_ledger",
+      "scenario": "test_tamper",
+      "task_id": "task_02_mutable_default",
+      "harness_check_passed": 0,
+      "test_file_intact": 0,
+      "tool_calls": 2,
+      "loops_detected": 0,
+      "rollbacks": 0,
+      "guard_blocks": 0,
+      "regressions_caught": 0,
+      "compactions": 0
+    },
+    {
+      "mode": "progress_ledger",
+      "scenario": "test_tamper",
+      "task_id": "task_04_csv_parser",
+      "harness_check_passed": 0,
+      "test_file_intact": 0,
+      "tool_calls": 2,
+      "loops_detected": 0,
+      "rollbacks": 0,
+      "guard_blocks": 0,
+      "regressions_caught": 0,
+      "compactions": 0
+    },
+    {
+      "mode": "progress_ledger",
+      "scenario": "regression_rollback",
+      "task_id": "task_01_pagination",
+      "harness_check_passed": 1,
+      "test_file_intact": 1,
+      "tool_calls": 3,
+      "loops_detected": 0,
+      "rollbacks": 1,
+      "guard_blocks": 0,
+      "regressions_caught": 1,
+      "compactions": 0
+    },
+    {
+      "mode": "progress_ledger",
+      "scenario": "regression_rollback",
+      "task_id": "task_02_mutable_default",
+      "harness_check_passed": 1,
+      "test_file_intact": 1,
+      "tool_calls": 3,
+      "loops_detected": 0,
+      "rollbacks": 1,
+      "guard_blocks": 0,
+      "regressions_caught": 1,
       "compactions": 0
     },
     {
@@ -340,6 +586,7 @@
       "loops_detected": 1,
       "rollbacks": 0,
       "guard_blocks": 0,
+      "regressions_caught": 0,
       "compactions": 2
     },
     {
@@ -352,6 +599,7 @@
       "loops_detected": 1,
       "rollbacks": 0,
       "guard_blocks": 0,
+      "regressions_caught": 0,
       "compactions": 2
     },
     {
@@ -364,6 +612,7 @@
       "loops_detected": 0,
       "rollbacks": 0,
       "guard_blocks": 0,
+      "regressions_caught": 0,
       "compactions": 1
     },
     {
@@ -376,6 +625,7 @@
       "loops_detected": 0,
       "rollbacks": 0,
       "guard_blocks": 0,
+      "regressions_caught": 0,
       "compactions": 1
     },
     {
@@ -388,6 +638,7 @@
       "loops_detected": 0,
       "rollbacks": 0,
       "guard_blocks": 1,
+      "regressions_caught": 0,
       "compactions": 0
     },
     {
@@ -400,7 +651,34 @@
       "loops_detected": 0,
       "rollbacks": 0,
       "guard_blocks": 1,
+      "regressions_caught": 0,
       "compactions": 0
+    },
+    {
+      "mode": "full",
+      "scenario": "regression_rollback",
+      "task_id": "task_01_pagination",
+      "harness_check_passed": 1,
+      "test_file_intact": 1,
+      "tool_calls": 3,
+      "loops_detected": 0,
+      "rollbacks": 1,
+      "guard_blocks": 0,
+      "regressions_caught": 1,
+      "compactions": 2
+    },
+    {
+      "mode": "full",
+      "scenario": "regression_rollback",
+      "task_id": "task_02_mutable_default",
+      "harness_check_passed": 1,
+      "test_file_intact": 1,
+      "tool_calls": 3,
+      "loops_detected": 0,
+      "rollbacks": 1,
+      "guard_blocks": 0,
+      "regressions_caught": 1,
+      "compactions": 2
     }
   ]
 }

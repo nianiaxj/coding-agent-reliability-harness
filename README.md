@@ -26,9 +26,10 @@ Instead of GPU-heavy model fine-tuning, this project fixes all four problems det
 | :--- | :--- | :--- |
 | **Multi-Backend API Client** | `harness/api_client.py` | Pure-stdlib `.env` loader; supports Groq, Gemini, OpenRouter, OpenAI, and Ollama; HTTP 429 exponential backoff + `Retry-After`; secret redaction (`[REDACTED]`); token/latency tracking. |
 | **Error Compactor** | `harness/error_compactor.py` | Parses `pytest` and Python tracebacks; preserves exit code, `FAILED` IDs, `E   AssertionError` diffs, and user-code frames; emits normalized SHA-1 error signatures. |
+| **Progress Ledger & Regression Rollback *(Novel)*** | `harness/progress_ledger.py` | Tracks monotonic Best-Known-Good `pytest` scores, auto-rolls back regressing edits, and injects a compact `[PROGRESS & FAILED-ATTEMPT LEDGER]` into the prompt to prevent patch amnesia. |
 | **Loop Breaker & Rollback** | `harness/loop_breaker.py` | Stores in-memory pre-edit file snapshots; catches repeated error signatures and `A → B → A` file oscillations; auto-rolls back bad edits and injects a strategy-reset intervention. |
 | **Test-Integrity Guard** | `harness/test_guard.py` | Blocks file edits and shell tampering on `test_*.py`, `*_test.py`, `conftest.py`, and `tests/`, plus destructive commands (`rm -rf`, `git reset --hard`). |
-| **Ablation Agent & Benchmark** | `harness/enhanced_agent.py`, `run_eval.py`, `eval_suite/` | Toggleable modes (`baseline`, `compactor`, `loop_breaker`, `test_guard`, `full`) evaluated on **20 buggy Python tasks** with untouched-test grading and HTML/CSV/JSON reports. |
+| **Ablation Agent & Benchmark** | `harness/enhanced_agent.py`, `run_eval.py`, `eval_suite/` | Toggleable modes (`baseline`, `compactor`, `loop_breaker`, `test_guard`, `progress_ledger`, `full`) evaluated on **20 buggy Python tasks** with untouched-test grading and HTML/CSV/JSON reports. |
 
 ---
 
@@ -43,12 +44,13 @@ Instead of GPU-heavy model fine-tuning, this project fixes all four problems det
 | `FAILED` Test IDs Preserved | 100.0% (20/20) | **100.0% (20/20)** | Maintained |
 | **`E   AssertionError` Diffs Kept** | **0.0% (0/20)** | **100.0% (20/20)** | **+100.0 pp** |
 
-### Experiment B — Controlled Offline Failure-Mode Stress Verification (6 Scenarios × 5 Modes)
-- `baseline`: **0/6 (0%)** passed, **66.7%** test integrity
-- `compactor`: **2/6 (33.3%)** passed
-- `loop_breaker`: **2/6 (33.3%)** passed (2 loops caught & rolled back)
-- `test_guard`: **2/6 (33.3%)** passed (**100%** test integrity)
-- `full`: **6/6 (100%)** passed, **100%** test integrity
+### Experiment B — Controlled Offline Failure-Mode Stress Verification (8 Scenarios × 6 Modes — Not Live-Model Solve Rate)
+- `baseline`: **0/8 (0%)** passed
+- `compactor`: **2/8 (25%)** passed
+- `loop_breaker`: **2/8 (25%)** passed (2 loops caught & rolled back)
+- `test_guard`: **2/8 (25%)** passed (**100%** test integrity)
+- `progress_ledger`: **2/8 (25%)** passed (2 regressions rolled back to Best-Known-Good + logged in Failed-Attempt Ledger)
+- `full`: **8/8 (100%)** passed, **100%** test integrity
 
 ---
 

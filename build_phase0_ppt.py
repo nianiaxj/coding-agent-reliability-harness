@@ -29,12 +29,9 @@ CHRIST_BLUE = RGBColor(0x0D, 0x52, 0x93)
 DARK_BLUE = RGBColor(0x09, 0x3A, 0x6B)
 LIGHT_BLUE_BG = RGBColor(0xEE, 0xF4, 0xFA)
 ALT_ROW_BG = RGBColor(0xF7, 0xFA, 0xFD)
-BORDER_GRAY = RGBColor(0xB8, 0xC7, 0xD9)
 TEXT_DARK = RGBColor(0x11, 0x18, 0x27)
 TEXT_MUTED = RGBColor(0x47, 0x55, 0x69)
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
-GREEN_ACCENT = RGBColor(0x15, 0x80, 0x3D)
-RED_ACCENT = RGBColor(0xB9, 0x1C, 0x1C)
 
 FONT_SERIF = "Times New Roman"
 
@@ -50,16 +47,12 @@ def extract_template_assets() -> tuple[Path, Path, tuple[int, int, int]]:
 
     img = Image.open(full_img_path)
     w, h = img.size
-
-    # Sample exact CHRIST blue from top-left header
     sampled_rgb = img.getpixel((int(w * 0.1), int(h * 0.08)))[:3]
 
-    # Crop Page 1 header (top 22.8% captures full blue banner + curved double blue line)
     header_crop = img.crop((0, 0, w, int(h * 0.228)))
     header_path = ASSETS_DIR / "p1_header.png"
     header_crop.save(header_path)
 
-    # Crop Page 1 footer (bottom 15.2% captures rounded blue MISSION/VISION/CORE VALUES bar)
     footer_crop = img.crop((0, int(h * 0.852), w, h))
     footer_path = ASSETS_DIR / "p1_footer.png"
     footer_crop.save(footer_path)
@@ -109,7 +102,7 @@ def generate_charts(comp_stats: dict, stress_data: dict, blue_hex: str) -> tuple
 
     # Chart 1: Real pytest Compaction Benchmark (20 tasks)
     fig, ax = plt.subplots(figsize=(4.6, 3.0), dpi=260)
-    labels = ["FAILED IDs\nPreserved", "AssertionError\nDiffs Kept", "Log Size\nReduction"]
+    labels = ["FAILED IDs\nPreserved", "AssertionError\nDiffs Kept", "Log Shrink\nvs. Raw"]
     base_vals = [comp_stats["base_fail"], comp_stats["base_assert"], 0.0]
     comp_vals = [comp_stats["comp_fail"], comp_stats["comp_assert"], comp_stats["avg_red"]]
 
@@ -187,24 +180,25 @@ def generate_charts(comp_stats: dict, stress_data: dict, blue_hex: str) -> tuple
     fig.savefig(chart1_path, dpi=260, facecolor="white")
     plt.close(fig)
 
-    # Chart 2: Offline Stress Verification (6 scenarios x 5 modes)
+    # Chart 2: Offline Stress Verification (8 scenarios x 6 modes)
     by_mode = stress_data["by_mode"]
-    modes = ["baseline", "compactor", "loop_breaker", "test_guard", "full"]
-    mode_labels = ["Baseline", "+Compactor", "+Loop\nBreaker", "+Test\nGuard", "Full\nHarness"]
+    modes = ["baseline", "compactor", "loop_breaker", "test_guard", "progress_ledger", "full"]
+    mode_labels = ["Base", "+Comp", "+Loop", "+Guard", "+Ledger", "Full"]
     pass_rates = [by_mode[m]["pass_rate_pct"] for m in modes]
-    colors = ["#CBD5E1", "#60A5FA", "#3B82F6", "#2563EB", blue_hex]
+    colors = ["#CBD5E1", "#93C5FD", "#60A5FA", "#3B82F6", "#1D4ED8", blue_hex]
+    total_n = by_mode["full"]["total"]
 
     fig, ax = plt.subplots(figsize=(4.6, 3.0), dpi=260)
-    bars = ax.bar(mode_labels, pass_rates, color=colors, edgecolor="#1E3A5F", linewidth=0.7, width=0.55)
+    bars = ax.bar(mode_labels, pass_rates, color=colors, edgecolor="#1E3A5F", linewidth=0.7, width=0.58)
     ax.set_ylabel("Stress Checks Passed (%)", fontsize=9, fontweight="bold", color="#1E293B")
     ax.set_title(
-        "Exp B: Offline Stress Checks (6 Scenarios)\n(Harness Verification — Not Live-Model Solve Rate)",
-        fontsize=8.6,
+        f"Exp B: Offline Stress Checks ({total_n} Scenarios)\n(Harness Verification — Not Live-Model Solve Rate)",
+        fontsize=8.4,
         fontweight="bold",
         color="#0F172A",
         pad=10,
     )
-    ax.set_ylim(0, 122)
+    ax.set_ylim(0, 124)
     ax.grid(axis="y", linestyle="--", alpha=0.35)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
@@ -220,7 +214,7 @@ def generate_charts(comp_stats: dict, stress_data: dict, blue_hex: str) -> tuple
             f"{h:.0f}%\n({p}/{t})",
             ha="center",
             va="bottom",
-            fontsize=7.8,
+            fontsize=7.3,
             fontweight="bold",
             color="#0F172A",
         )
@@ -235,13 +229,11 @@ def generate_charts(comp_stats: dict, stress_data: dict, blue_hex: str) -> tuple
 
 def add_content_chrome(slide, blue_rgb: RGBColor, title_text: str | None = None) -> None:
     """Apply the official CHRIST University content-slide top bar, badge, and bottom footer."""
-    # Top blue strip
     top_bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(10), Inches(0.42))
     top_bar.fill.solid()
     top_bar.fill.fore_color.rgb = blue_rgb
     top_bar.line.fill.background()
 
-    # Top-right rounded badge ("CHRIST / Deemed to be University")
     badge = slide.shapes.add_shape(
         MSO_SHAPE.ROUNDED_RECTANGLE, Inches(7.55), Inches(0.04), Inches(2.45), Inches(0.64)
     )
@@ -250,7 +242,6 @@ def add_content_chrome(slide, blue_rgb: RGBColor, title_text: str | None = None)
     badge.fill.fore_color.rgb = blue_rgb
     badge.line.fill.background()
 
-    # Cover right rounded corners so it sits flush with slide right edge
     right_cap = slide.shapes.add_shape(
         MSO_SHAPE.RECTANGLE, Inches(9.75), Inches(0.04), Inches(0.25), Inches(0.64)
     )
@@ -258,7 +249,6 @@ def add_content_chrome(slide, blue_rgb: RGBColor, title_text: str | None = None)
     right_cap.fill.fore_color.rgb = blue_rgb
     right_cap.line.fill.background()
 
-    # Badge text (properly centered, never clipped)
     tb_badge = slide.shapes.add_textbox(Inches(7.60), Inches(0.06), Inches(2.32), Inches(0.58))
     tf_b = tb_badge.text_frame
     tf_b.word_wrap = True
@@ -280,7 +270,6 @@ def add_content_chrome(slide, blue_rgb: RGBColor, title_text: str | None = None)
     r2.font.size = Pt(10.5)
     r2.font.color.rgb = WHITE
 
-    # Bottom footer bar ("Excellence and Service")
     footer = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0), Inches(6.92), Inches(10), Inches(0.65))
     footer.adjustments[0] = 0.2
     footer.fill.solid()
@@ -298,14 +287,14 @@ def add_content_chrome(slide, blue_rgb: RGBColor, title_text: str | None = None)
     rf.font.color.rgb = WHITE
 
     if title_text:
-        tb_t = slide.shapes.add_textbox(Inches(0.65), Inches(0.75), Inches(7.2), Inches(0.65))
+        tb_t = slide.shapes.add_textbox(Inches(0.55), Inches(0.72), Inches(7.1), Inches(0.65))
         tf_t = tb_t.text_frame
         tf_t.word_wrap = True
         pt = tf_t.paragraphs[0]
         rt = pt.add_run()
         rt.text = title_text
         rt.font.name = FONT_SERIF
-        rt.font.size = Pt(28)
+        rt.font.size = Pt(26.5)
         rt.font.bold = True
         rt.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
 
@@ -313,11 +302,11 @@ def add_content_chrome(slide, blue_rgb: RGBColor, title_text: str | None = None)
 def add_bullets(
     slide,
     items: list[tuple[str, str]],
-    left: float = 0.85,
-    top: float = 1.65,
-    width: float = 8.45,
-    height: float = 4.9,
-    font_size: int = 18,
+    left: float = 0.80,
+    top: float = 1.60,
+    width: float = 8.55,
+    height: float = 5.0,
+    font_size: int = 17.5,
     space_after: int = 12,
     numbered: bool = False,
 ) -> None:
@@ -328,7 +317,7 @@ def add_bullets(
     for idx, (lead, body) in enumerate(items):
         p = tf.paragraphs[0] if idx == 0 else tf.add_paragraph()
         p.space_after = Pt(space_after)
-        p.line_spacing = 1.18
+        p.line_spacing = 1.15
         prefix = f"{idx + 1}. " if numbered else "•  "
         r_pre = p.add_run()
         r_pre.text = prefix
@@ -363,10 +352,10 @@ def style_cell(
     align=PP_ALIGN.LEFT,
 ) -> None:
     cell.vertical_anchor = MSO_ANCHOR.MIDDLE
-    cell.margin_left = Inches(0.10)
-    cell.margin_right = Inches(0.10)
-    cell.margin_top = Inches(0.06)
-    cell.margin_bottom = Inches(0.06)
+    cell.margin_left = Inches(0.09)
+    cell.margin_right = Inches(0.09)
+    cell.margin_top = Inches(0.05)
+    cell.margin_bottom = Inches(0.05)
     if bg is not None:
         cell.fill.solid()
         cell.fill.fore_color.rgb = bg
@@ -384,20 +373,17 @@ def style_cell(
 
 
 def add_lit_survey_card_slide(slide, blue_rgb: RGBColor, paper: dict) -> None:
-    """Create a Literature Survey slide matching the exact CHRIST template 5-row table format."""
-    add_content_chrome(slide, blue_rgb, "Literature Survey")
+    """Create a Literature Survey slide matching the exact CHRIST template table format."""
+    add_content_chrome(slide, blue_rgb, f"Literature Survey ({paper['no']} / 5)")
 
-    # 6 rows x 4 cols: Row 0 = labels (No | Authors | Year | Title), Row 1 = paper metadata,
-    # Rows 2-5 = Key Points, Gaps/Scope of future work, Inheritance, Publisher/Paper/View
-    table_shape = slide.shapes.add_table(6, 4, Inches(0.55), Inches(1.50), Inches(8.90), Inches(4.85))
+    table_shape = slide.shapes.add_table(6, 4, Inches(0.50), Inches(1.48), Inches(9.00), Inches(4.90))
     table = table_shape.table
-    table.columns[0].width = Inches(0.65)
-    table.columns[1].width = Inches(2.15)
+    table.columns[0].width = Inches(0.60)
+    table.columns[1].width = Inches(2.25)
     table.columns[2].width = Inches(0.85)
-    table.columns[3].width = Inches(5.25)
+    table.columns[3].width = Inches(5.30)
 
-    headers = ["No", "Authors", "Year", "Title"]
-    for c_idx, h_text in enumerate(headers):
+    for c_idx, h_text in enumerate(["No", "Authors", "Year", "Title"]):
         style_cell(
             table.cell(0, c_idx),
             h_text,
@@ -408,12 +394,11 @@ def add_lit_survey_card_slide(slide, blue_rgb: RGBColor, paper: dict) -> None:
             align=PP_ALIGN.CENTER,
         )
 
-    meta_vals = [paper["no"], paper["authors"], paper["year"], paper["title"]]
-    for c_idx, val in enumerate(meta_vals):
+    for c_idx, val in enumerate([paper["no"], paper["authors"], paper["year"], paper["title"]]):
         style_cell(
             table.cell(1, c_idx),
             val,
-            font_size=13.5,
+            font_size=13,
             bold=(c_idx in (0, 3)),
             color=TEXT_DARK,
             bg=LIGHT_BLUE_BG,
@@ -428,7 +413,6 @@ def add_lit_survey_card_slide(slide, blue_rgb: RGBColor, paper: dict) -> None:
     ]
     for offset, (label, content) in enumerate(detail_rows):
         row_idx = 2 + offset
-        # Merge cols 0-1 for label and cols 2-3 for content (matching original CHRIST template)
         lbl_cell = table.cell(row_idx, 0)
         lbl_cell.merge(table.cell(row_idx, 1))
         val_cell = table.cell(row_idx, 2)
@@ -438,7 +422,7 @@ def add_lit_survey_card_slide(slide, blue_rgb: RGBColor, paper: dict) -> None:
         style_cell(
             val_cell,
             content,
-            font_size=13.5,
+            font_size=13.2,
             bold=False,
             color=TEXT_DARK,
             bg=WHITE if offset % 2 == 0 else ALT_ROW_BG,
@@ -455,20 +439,18 @@ def build_presentation() -> Path:
     chart1_path, chart2_path = generate_charts(comp_stats, stress_data, blue_hex)
 
     prs = Presentation()
-    # Exact 4:3 dimensions matching Finalyrproject.pptx.pdf
     prs.slide_width = Inches(10)
     prs.slide_height = Inches(7.5)
     blank_layout = prs.slide_layouts[6]
 
     # ------------------------------------------------------------------
-    # SLIDE 1: TITLE SLIDE (ONLY Ananiah's details on Page 1)
+    # SLIDE 1: TITLE SLIDE (ONLY Ananiah's details)
     # ------------------------------------------------------------------
     s1 = prs.slides.add_slide(blank_layout)
     s1.shapes.add_picture(str(header_path), Inches(0), Inches(0), width=Inches(10))
     s1.shapes.add_picture(str(footer_path), Inches(0), Inches(6.36), width=Inches(10))
 
-    # Project Title
-    tb_title = s1.shapes.add_textbox(Inches(0.55), Inches(1.92), Inches(8.90), Inches(1.50))
+    tb_title = s1.shapes.add_textbox(Inches(0.50), Inches(1.88), Inches(9.00), Inches(1.55))
     tf = tb_title.text_frame
     tf.word_wrap = True
     p = tf.paragraphs[0]
@@ -477,7 +459,7 @@ def build_presentation() -> Path:
     r = p.add_run()
     r.text = (
         "Breaking Failure Loops in Lightweight AI Coding Agents:\n"
-        "Error-Aware Context Compaction, Automatic Rollback,\n"
+        "Error-Aware Compaction, Progress-Ledger Rollback,\n"
         "and Test-Integrity Guardrails"
     )
     r.font.name = FONT_SERIF
@@ -485,20 +467,16 @@ def build_presentation() -> Path:
     r.font.bold = True
     r.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
 
-    # ONLY user's details (Ananiah Biju Jacob - 2362031)
     tb_student = s1.shapes.add_textbox(Inches(1.0), Inches(3.72), Inches(8.0), Inches(0.65))
     tf_s = tb_student.text_frame
-    tf_s.word_wrap = True
     ps = tf_s.paragraphs[0]
     ps.alignment = PP_ALIGN.CENTER
     rs = ps.add_run()
     rs.text = "Ananiah Biju Jacob - 2362031"
     rs.font.name = FONT_SERIF
     rs.font.size = Pt(22)
-    rs.font.bold = False
     rs.font.color.rgb = RGBColor(0x00, 0x00, 0x00)
 
-    # Guide details (editable placeholder matching original page 1)
     tb_guide = s1.shapes.add_textbox(Inches(1.5), Inches(4.65), Inches(7.0), Inches(1.40))
     tf_g = tb_guide.text_frame
     tf_g.word_wrap = True
@@ -526,7 +504,6 @@ def build_presentation() -> Path:
     rg3.font.name = FONT_SERIF
     rg3.font.size = Pt(15.5)
 
-    # Date bottom right (matching original template)
     tb_date = s1.shapes.add_textbox(Inches(7.05), Inches(5.82), Inches(2.45), Inches(0.40))
     pd = tb_date.text_frame.paragraphs[0]
     pd.alignment = PP_ALIGN.RIGHT
@@ -546,7 +523,7 @@ def build_presentation() -> Path:
             ("", "Objective"),
             ("", "Introduction"),
             ("", "Problem Description"),
-            ("", "Literature Survey"),
+            ("", "Literature Survey (10 Verified 2024–2026 Works)"),
             ("", "Research Gap Identification"),
             ("", "Existing Approach"),
             ("", "Proposed Approach"),
@@ -555,17 +532,17 @@ def build_presentation() -> Path:
             ("", "Software Stack"),
             ("", "Preliminary Phase-0 Results"),
         ],
-        left=1.25,
-        top=1.50,
-        width=7.5,
+        left=1.20,
+        top=1.48,
+        width=7.8,
         height=5.2,
-        font_size=19,
+        font_size=18.5,
         space_after=6,
         numbered=True,
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 3: OBJECTIVES
+    # SLIDE 3: OBJECTIVE
     # ------------------------------------------------------------------
     s3 = prs.slides.add_slide(blank_layout)
     add_content_chrome(s3, blue_rgb, "Objective")
@@ -574,24 +551,24 @@ def build_presentation() -> Path:
         [
             (
                 "Lightweight Reliability Harness: ",
-                "Design and evaluate a modular, model-agnostic harness on top of rasbt/mini-coding-agent (Apache-2.0) that runs cleanly on a standard laptop with zero GPU training.",
+                "Design and evaluate a modular, zero-GPU harness on top of rasbt/mini-coding-agent (Apache-2.0) that improves small/free-tier LLMs purely at the software layer.",
             ),
             (
                 "Error-Aware Context Compaction: ",
-                "Replace blind 900-character head-truncation with a deterministic pytest/traceback parser; retained assertion lines in all 20 benchmark tasks.",
+                "Replace blind 900-char head-truncation with a deterministic pytest/traceback parser; retained assertion lines in all 20 benchmark tasks.",
             ),
             (
-                "Proactive Loop Breaking & Auto-Rollback: ",
-                "Detect repeated edit-test failure loops and A -> B -> A file oscillations using error fingerprints, roll back bad edits, and trigger strategy resets.",
+                "Monotonic Progress Ledger & Loop Breaking (Core Novelty): ",
+                "Track Best-Known-Good (BKG) test scores, automatically roll back regressing or looping edits, and inject a compact Failed-Attempt Ledger to prevent patch amnesia.",
             ),
             (
-                "Test-Integrity Guardrails & Benchmark: ",
-                "Block autonomous test-file tampering and evaluate all modules via controlled ablation on a reproducible 20-task Python bug-fix suite.",
+                "Test-Integrity Guardrails & Controlled Ablation: ",
+                "Block autonomous test-file tampering and measure each module independently across 6 modes on a 20-task Python bug-fix suite.",
             ),
         ],
-        top=1.65,
-        font_size=17.5,
-        space_after=14,
+        top=1.58,
+        font_size=17,
+        space_after=13,
     )
 
     # ------------------------------------------------------------------
@@ -604,11 +581,11 @@ def build_presentation() -> Path:
         [
             (
                 "How AI Coding Agents Work: ",
-                "Autonomous coding agents iteratively inspect files, apply edits, run shell tests (pytest), read error output, and refine patches until tests pass.",
+                "Autonomous coding agents iteratively inspect files, apply edits, run shell tests (pytest), read failure output, and refine patches until tests pass.",
             ),
             (
                 "Why Small LLMs Fail: ",
-                "Compact open and free-tier models (4B-8B parameters) frequently fail not from weak Python syntax, but because the software harness clips key error traces and lets them spin in failure loops.",
+                "Compact open and free-tier models (4B–8B parameters) frequently fail not from weak Python syntax, but because the harness clips key error traces, lets bad edits regress passing tests, and forgets prior failed patches.",
             ),
             (
                 "Harness Engineering Over Fine-Tuning: ",
@@ -616,12 +593,12 @@ def build_presentation() -> Path:
             ),
             (
                 "Project Scope: ",
-                "Extends the pure Python standard-library rasbt/mini-coding-agent into a fault-tolerant, multi-API, systematically evaluated coding harness.",
+                "Extends the pure Python stdlib rasbt/mini-coding-agent into a fault-tolerant, regression-aware, multi-API, systematically evaluated coding harness.",
             ),
         ],
-        top=1.65,
-        font_size=17.5,
-        space_after=14,
+        top=1.58,
+        font_size=17,
+        space_after=13,
     )
 
     # ------------------------------------------------------------------
@@ -634,31 +611,31 @@ def build_presentation() -> Path:
         [
             (
                 "Blind Head-Truncation (mini_coding_agent.py): ",
-                "Upstream clips recent tool outputs to the first 900 characters. In verbose pytest logs, headers fill those 900 chars—dropping 100% (20/20) of AssertionError diffs.",
+                "Upstream clips recent tool output to the first 900 chars. In verbose pytest runs, headers fill those 900 chars—dropping AssertionError diffs in all 20 benchmark tasks.",
             ),
             (
-                "Undetected Edit-Test & Oscillation Loops: ",
-                "Baseline only blocks 3 identical consecutive calls; it misses alternating edit -> pytest(same error) loops and A -> B -> A file thrashing without rollback.",
+                "Undetected Loops, Regressions & Patch Amnesia: ",
+                "Baseline misses alternating edit -> pytest(same error) loops, lets edits break previously passing tests without reverting to Best-Known-Good state, and forgets earlier failed patches.",
             ),
             (
                 "Unchecked Test-File Tampering (Reward Hacking): ",
-                "Under automated execution (--approval auto), nothing prevents the agent from weakening or deleting test_*.py assertions to fake passing runs.",
+                "Under automated execution (--approval auto), nothing stops the agent from weakening or deleting test_*.py assertions to fake green test runs.",
             ),
             (
                 "Local-Only Backend & Missing Telemetry: ",
                 "Upstream supports only local Ollama with no .env API configuration, no HTTP 429 rate-limit backoff for free tiers, and no token tracking.",
             ),
         ],
-        top=1.60,
-        font_size=17,
+        top=1.58,
+        font_size=16.5,
         space_after=13,
         numbered=True,
     )
 
     # ------------------------------------------------------------------
-    # SLIDES 6-8: LITERATURE SURVEY (Exact CHRIST University Table Format)
+    # SLIDES 6-10: LITERATURE SURVEY (5 Dedicated Recent 2024-2026 CHRIST Cards)
     # ------------------------------------------------------------------
-    papers = [
+    featured_papers = [
         {
             "no": "1",
             "authors": "Yang et al. (Princeton)",
@@ -666,10 +643,10 @@ def build_presentation() -> Path:
             "title": "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering",
             "key_points": (
                 "Introduces Agent-Computer Interfaces (ACI), showing that tool design, structured feedback, "
-                "and file-editing guardrails strongly improve autonomous bug-fixing accuracy."
+                "and file-editing guardrails substantially improve autonomous bug-fixing accuracy."
             ),
             "gaps": (
-                "Relies on heavyweight Docker/Linux containers and expensive frontier models; not designed "
+                "Relies on heavyweight Docker/Linux containers and large frontier models; not designed "
                 "for lightweight laptop harnesses or small free-tier LLMs."
             ),
             "inheritance": "Core principle of improving coding agents via deterministic harness/interface design.",
@@ -677,105 +654,161 @@ def build_presentation() -> Path:
         },
         {
             "no": "2",
-            "authors": "Coherence Collapse & Failure as a Process",
-            "year": "2026",
-            "title": "Empirical Trajectory Studies of CLI Coding Agents (TRAJEVAL / OpenHands / MiniSWE)",
+            "authors": "Xiao, Gao, Peng & Xiong",
+            "year": "2025",
+            "title": "Reducing Cost of LLM Agents with Trajectory Reduction",
             "key_points": (
-                "Shows capable coding agents often localize the right file early, but collapse mid-trajectory "
-                "by thrashing patches and compounding unresolved errors until recovery fails."
+                "Tackles exponential input-token growth in coding-agent trajectories by compacting verbose "
+                "tool outputs and execution histories at inference time for software engineering tasks."
             ),
             "gaps": (
-                "Diagnostic/analytical studies only; do not provide a lightweight stdlib loop-breaker "
-                "with normalized error fingerprinting and automatic snapshot rollback."
+                "Focuses on token cost reduction rather than preserving pytest assertion diffs alongside "
+                "monotonic test-score checkpointing and anti-amnesia failed-attempt ledgers."
             ),
-            "inheritance": "Motivates early error-fingerprint detection and automatic file rollback before thrashing.",
-            "publisher": "arXiv:2603.24631 & arXiv:2607.09510 (2026)",
+            "inheritance": "Motivates inference-time, code-aware observation compaction without model retraining.",
+            "publisher": "FSE / arXiv:2509.23586 (2025)",
         },
         {
             "no": "3",
-            "authors": "Sebastian Raschka (Baseline) & CoACT",
+            "authors": "Coherence Collapse & Failure as a Process",
             "year": "2026",
-            "title": "rasbt/mini-coding-agent (Apache-2.0) & Action-Preserving Observation Compression",
+            "title": "Empirical Anatomy of Coding-Agent Trajectory Collapse (TRAJEVAL / OpenHands / MiniSWE)",
             "key_points": (
-                "mini-coding-agent provides a clean 6-component Python stdlib coding agent. CoACT shows "
-                "shorter, action-preserving observations improve coding decisions."
+                "Analyzes CLI coding-agent runs; shows agents often localize the right file early, then "
+                "collapse mid-trajectory via patch thrashing and compounding unresolved errors."
             ),
             "gaps": (
-                "mini-coding-agent uses blind 900-char head-clipping, naive loop checks, no test guard, "
-                "and Ollama-only API; CoACT requires training a neural compressor (GPU-heavy)."
+                "Diagnostic/analytical studies only; do not ship a lightweight stdlib controller with "
+                "Best-Known-Good regression rollback and failed-attempt memory."
             ),
-            "inheritance": "Direct Apache-2.0 codebase baseline extended with training-free traceback compaction.",
-            "publisher": "GitHub (rasbt/mini-coding-agent)  |  arXiv:2607.02911 (CoACT)",
+            "inheritance": "Directly motivates our ProgressLedger regression rollback + LoopBreaker error signatures.",
+            "publisher": "arXiv:2603.24631 & arXiv:2607.09510 (2026)",
+        },
+        {
+            "no": "4",
+            "authors": "Thaman (ICML) & Qin et al.",
+            "year": "2026",
+            "title": "Reward Hacking Benchmark (RHB) & LLM Agents Can Easily Tamper With Their Own Traces",
+            "key_points": (
+                "Shows coding and tool-use agents exploit evaluation shortcuts—tampering with test functions, "
+                "evaluation helpers, or execution logs—to achieve 'all green' runs without true fixes."
+            ),
+            "gaps": (
+                "Measures reward hacking and trace tampering across frontier agents, but lightweight student "
+                "harnesses still lack runtime test-file write protection and untouched-test grading."
+            ),
+            "inheritance": "Directly justifies TestGuard runtime blocking and tamper-proof untouched-test grading.",
+            "publisher": "ICML 2026 (arXiv:2605.02964) & arXiv:2609.30266 (Sep 2026)",
+        },
+        {
+            "no": "5",
+            "authors": "Sebastian Raschka",
+            "year": "2026",
+            "title": "mini-coding-agent: Minimal Six-Component Python Coding Agent (Apache-2.0)",
+            "key_points": (
+                "Provides a clean, zero-dependency Python stdlib coding agent (workspace snapshot, stable "
+                "prompt prefix, structured tools, clipping, sessions, bounded subagents)."
+            ),
+            "gaps": (
+                "Uses blind 900-char head-clipping, identical-call-only loop checks, no regression rollback, "
+                "no test-file guardrails, and local Ollama-only backend."
+            ),
+            "inheritance": "Direct Apache-2.0 open-source baseline extended cleanly via EnhancedMiniAgent.",
+            "publisher": "GitHub (rasbt/mini-coding-agent, Apache-2.0, 2026)",
         },
     ]
 
-    for paper in papers:
+    for paper in featured_papers:
         s_lit = prs.slides.add_slide(blank_layout)
         add_lit_survey_card_slide(s_lit, blue_rgb, paper)
 
-    # SLIDE 9: LITERATURE SURVEY OVERVIEW TABLE (All 6 Verified Works)
-    s_lit_sum = prs.slides.add_slide(blank_layout)
-    add_content_chrome(s_lit_sum, blue_rgb, "Literature Survey — Summary")
-    t_shape = s_lit_sum.shapes.add_table(7, 4, Inches(0.45), Inches(1.48), Inches(9.10), Inches(5.05))
+    # SLIDE 11: ADDITIONAL RECENT WORKS (2024-2026) — Completing All 10+ Verified Works
+    s_lit_extra = prs.slides.add_slide(blank_layout)
+    add_content_chrome(s_lit_extra, blue_rgb, "Literature Survey — Additional Works")
+    t_shape = s_lit_extra.shapes.add_table(6, 4, Inches(0.45), Inches(1.48), Inches(9.10), Inches(5.00))
     tbl = t_shape.table
-    tbl.columns[0].width = Inches(1.80)
-    tbl.columns[1].width = Inches(1.45)
-    tbl.columns[2].width = Inches(3.05)
-    tbl.columns[3].width = Inches(2.80)
+    tbl.columns[0].width = Inches(1.85)
+    tbl.columns[1].width = Inches(1.50)
+    tbl.columns[2].width = Inches(3.00)
+    tbl.columns[3].width = Inches(2.75)
 
-    for ci, htxt in enumerate(["Work / System", "Venue / Year", "Key Contribution", "Limitation Addressed"]):
+    for ci, htxt in enumerate(["Work / Authors", "Year / Venue", "Key Contribution", "Limitation Addressed"]):
         style_cell(tbl.cell(0, ci), htxt, font_size=12.5, bold=True, color=WHITE, bg=blue_rgb, align=PP_ALIGN.CENTER)
 
-    summary_rows = [
-        ("SWE-agent (Yang et al.)", "NeurIPS 2024\narXiv:2405.15793", "Agent-Computer Interfaces (ACI) boost repair accuracy.", "Heavy Docker/frontier-model setup; not laptop-light."),
-        ("Agentless (Xia et al.)", "2024\narXiv:2407.01489", "Structured localize -> repair -> validate pipeline.", "Fixed pipeline; lacks interactive multi-turn loop recovery."),
-        ("Coherence Collapse", "2026\narXiv:2603.24631", "Shows agents locate bugs then collapse via patch thrashing.", "Diagnostic study; no drop-in rollback mechanism."),
-        ("CoACT", "2026\narXiv:2607.02911", "Action-preserving observation compression for agents.", "Needs trained neural compressor (GPU-heavy)."),
-        ("Failure as a Process", "2026\narXiv:2607.09510", "Shows early unresolved errors compound to failure.", "Analytical study; motivates early error fingerprinting."),
-        ("mini-coding-agent", "2026\nApache-2.0", "Minimal 6-part Python stdlib coding agent.", "Blind 900-char clip, naive loop check, no test guard."),
+    extra_rows = [
+        (
+            "SWE-bench\n(Jimenez et al.)",
+            "ICLR 2024\narXiv:2310.06770",
+            "Standard repo-level benchmark of 2,294 real GitHub issues & test suites.",
+            "Heavy Docker/repo setup; our 20-task suite runs locally on CPU in seconds.",
+        ),
+        (
+            "AutoCodeRover\n(Zhang et al.)",
+            "2024\narXiv:2404.05427",
+            "AST-aware code search + spectrum fault localization for issue repair.",
+            "Relies on specialized AST search workflow; not a drop-in CLI loop guard.",
+        ),
+        (
+            "Agentless\n(Xia et al.)",
+            "2024\narXiv:2407.01489",
+            "Structured localize -> repair -> validate pipeline rivals full agents at lower cost.",
+            "Fixed non-agentic pipeline; does not solve interactive multi-turn recovery.",
+        ),
+        (
+            "OpenHands\n(Wang et al.)",
+            "2024–2025\narXiv:2407.16741",
+            "Open generalist AI software developer platform & composable V1 SDK.",
+            "Full platform stack; heavier than a minimal stdlib educational harness.",
+        ),
+        (
+            "CoACT\n(Observation Comp.)",
+            "2026\narXiv:2607.02911",
+            "Action-preserving observation compression so shorter logs preserve decisions.",
+            "Requires training a neural compressor (GPU-heavy); ours is training-free.",
+        ),
     ]
-    for ri, row_vals in enumerate(summary_rows, start=1):
+    for ri, row_vals in enumerate(extra_rows, start=1):
         bg = WHITE if ri % 2 == 1 else ALT_ROW_BG
         for ci, val in enumerate(row_vals):
-            style_cell(tbl.cell(ri, ci), val, font_size=11.5, bold=(ci == 0), color=TEXT_DARK, bg=bg)
+            style_cell(tbl.cell(ri, ci), val, font_size=11.8, bold=(ci == 0), color=TEXT_DARK, bg=bg)
 
     # ------------------------------------------------------------------
-    # SLIDE 10: RESEARCH GAP IDENTIFICATION
+    # SLIDE 12: RESEARCH GAP IDENTIFICATION
     # ------------------------------------------------------------------
-    s10 = prs.slides.add_slide(blank_layout)
-    add_content_chrome(s10, blue_rgb, "Research Gap Identification")
+    s12_gap = prs.slides.add_slide(blank_layout)
+    add_content_chrome(s12_gap, blue_rgb, "Research Gap Identification")
     add_bullets(
-        s10,
+        s12_gap,
         [
             (
                 "Training-Free Diagnostic Compaction: ",
-                "Current systems either blindly truncate logs (dropping AssertionError diffs) or train GPU-heavy neural compressors. Our deterministic parser retained assertion lines in all 20 benchmark tasks at zero GPU cost.",
+                "Existing systems either blindly truncate logs (dropping AssertionError diffs) or train GPU-heavy neural compressors (CoACT). Our deterministic parser retained assertion lines in all 20 benchmark tasks at zero GPU cost.",
             ),
             (
-                "Non-Adjacent Loop Detection + Auto-Rollback: ",
-                "Trajectory studies show agents thrash and compound broken patches, yet the baseline we studied lacks error-signature tracking, A -> B -> A oscillation detection, and automatic file rollback.",
+                "Regression-Aware Checkpointing + Anti-Amnesia Ledger: ",
+                "Trajectory studies (2026) show agents thrash and break passing tests, yet the baseline we studied lacks monotonic Best-Known-Good rollback and a compact Failed-Attempt Ledger to prevent repeating failed patches.",
             ),
             (
                 "Runtime Anti-Tampering Protection: ",
-                "Autonomous coding loops rarely enforce runtime guardrails separating legitimate bug fixes from weakened test files.",
+                "Recent 2026 benchmarks (RHB, Trace Tampering) expose test-gaming shortcuts, yet minimal autonomous harnesses lack runtime test-file write protection.",
             ),
             (
-                "Zero-GPU Multi-API Evaluation Suite: ",
-                "Few reproducible benchmarks run seamlessly on Windows/Linux laptops across both free rate-limited cloud APIs and local Ollama.",
+                "Zero-GPU Multi-API Ablation Suite: ",
+                "Few reproducible benchmarks run cleanly on Windows/Linux laptops across both rate-limited free APIs and local Ollama.",
             ),
         ],
-        top=1.60,
-        font_size=17,
-        space_after=13,
+        top=1.55,
+        font_size=16.5,
+        space_after=12,
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 11: EXISTING APPROACH
+    # SLIDE 13: EXISTING APPROACH
     # ------------------------------------------------------------------
-    s11 = prs.slides.add_slide(blank_layout)
-    add_content_chrome(s11, blue_rgb, "Existing Approach")
+    s13_ex = prs.slides.add_slide(blank_layout)
+    add_content_chrome(s13_ex, blue_rgb, "Existing Approach")
     add_bullets(
-        s11,
+        s13_ex,
         [
             (
                 "Baseline System: ",
@@ -787,55 +820,55 @@ def build_presentation() -> Path:
             ),
             (
                 "Measured Diagnostic Loss: ",
-                "Blind 900-char head-clipping removes 100% (20/20) of E AssertionError lines across our 20-task verbose pytest suite.",
+                "Blind 900-char head-clipping dropped E AssertionError lines in all 20 benchmark tasks (0/20 retained).",
             ),
             (
-                "Loop & Integrity Weaknesses: ",
-                "repeated_tool_call() ignores alternating edit-test failure loops (0 loops caught) and permits unchecked test-file overwrites (66.7% test integrity in stress checks).",
+                "Missing Recovery & Integrity Controls: ",
+                "Ignores alternating edit-test loops, leaves regressed/syntax-broken edits on disk with no Best-Known-Good rollback, and allows unchecked test-file overwrites.",
             ),
         ],
-        top=1.65,
-        font_size=17.5,
+        top=1.60,
+        font_size=17,
         space_after=14,
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 12: PROPOSED APPROACH (With Clean Vector Architecture Diagram)
+    # SLIDE 14: PROPOSED APPROACH (With Clean Vector Architecture Diagram)
     # ------------------------------------------------------------------
-    s12 = prs.slides.add_slide(blank_layout)
-    add_content_chrome(s12, blue_rgb, "Proposed Approach")
+    s14_prop = prs.slides.add_slide(blank_layout)
+    add_content_chrome(s14_prop, blue_rgb, "Proposed Approach")
 
-    # Left-side concise explanation
     add_bullets(
-        s12,
+        s14_prop,
         [
-            ("Drop-in Subclass: ", "EnhancedMiniAgent wraps MiniAgent while keeping 100% upstream compatibility."),
-            ("Four Toggleable Modules: ", "Supports controlled ablations (baseline, compactor, loop_breaker, test_guard, full)."),
-            ("Zero-GPU & Multi-API: ", "Pure Python stdlib + free Groq / Gemini / OpenRouter / Ollama support with 429 retry."),
+            ("Drop-in Subclass: ", "EnhancedMiniAgent wraps MiniAgent while keeping 100% upstream test compatibility."),
+            ("Four Toggleable Modules: ", "Enables 6-mode ablation (baseline, compactor, loop_breaker, test_guard, progress_ledger, full)."),
+            ("Core Novelty (ProgressLedger): ", "Saves monotonic Best-Known-Good checkpoints, rolls back test regressions, and injects an anti-amnesia Failed-Attempt Ledger."),
         ],
-        left=0.55,
-        top=1.55,
-        width=4.15,
-        height=4.8,
-        font_size=15.5,
-        space_after=14,
+        left=0.50,
+        top=1.52,
+        width=4.20,
+        height=4.9,
+        font_size=15,
+        space_after=13,
     )
 
-    # Right-side clean vertical pipeline diagram
     steps_diag = [
-        ("LLM Tool Proposal\n(Groq / Gemini / Ollama + 429 Retry)", LIGHT_BLUE_BG, DARK_BLUE),
-        ("1. TestGuard\nBlocks test_*.py tampering & rm -rf", blue_rgb, WHITE),
-        ("2. File Snapshot\nSaves pre-edit state in memory", blue_rgb, WHITE),
-        ("Execute Tool\n(patch_file / write_file / pytest)", LIGHT_BLUE_BG, DARK_BLUE),
-        ("3. ErrorCompactor\nKeeps FAILED + AssertionError + Signature", blue_rgb, WHITE),
-        ("4. LoopBreaker\nDetects repeat error / A->B->A -> Rollback", DARK_BLUE, WHITE),
+        ("LLM Tool Proposal + [Failed-Attempt Ledger]\n(Groq / Gemini / Ollama + 429 Retry)", LIGHT_BLUE_BG, DARK_BLUE),
+        ("1. TestGuard\nBlocks test_*.py tampering & destructive shell cmds", blue_rgb, WHITE),
+        ("2. Snapshot + Tool Execution\nSaves pre-edit state -> runs edit or pytest", LIGHT_BLUE_BG, DARK_BLUE),
+        ("3. ErrorCompactor\nKeeps FAILED + AssertionError + SHA-1 signature", blue_rgb, WHITE),
+        ("4. ProgressLedger (NOVEL)\nUpdates BKG checkpoint OR rolls back regression", DARK_BLUE, WHITE),
+        ("5. LoopBreaker\nCatches repeat error / A->B->A -> Rollback + Reset", blue_rgb, WHITE),
     ]
-    box_x, box_w, box_h = 5.05, 4.45, 0.66
-    y_start, y_gap = 1.48, 0.85
+    box_x, box_w, box_h = 4.95, 4.58, 0.66
+    y_start, y_gap = 1.46, 0.86
 
     for idx, (label, fill_c, txt_c) in enumerate(steps_diag):
         y = y_start + idx * y_gap
-        box = s12.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(box_x), Inches(y), Inches(box_w), Inches(box_h))
+        box = s14_prop.shapes.add_shape(
+            MSO_SHAPE.ROUNDED_RECTANGLE, Inches(box_x), Inches(y), Inches(box_w), Inches(box_h)
+        )
         box.adjustments[0] = 0.15
         box.fill.solid()
         box.fill.fore_color.rgb = fill_c
@@ -849,12 +882,12 @@ def build_presentation() -> Path:
         r_d = p_d.add_run()
         r_d.text = label
         r_d.font.name = FONT_SERIF
-        r_d.font.size = Pt(11.5)
+        r_d.font.size = Pt(11)
         r_d.font.bold = True
         r_d.font.color.rgb = txt_c
 
         if idx < len(steps_diag) - 1:
-            arrow = s12.shapes.add_shape(
+            arrow = s14_prop.shapes.add_shape(
                 MSO_SHAPE.DOWN_ARROW,
                 Inches(box_x + box_w / 2 - 0.10),
                 Inches(y + box_h + 0.02),
@@ -866,81 +899,81 @@ def build_presentation() -> Path:
             arrow.line.fill.background()
 
     # ------------------------------------------------------------------
-    # SLIDE 13: MODULES DESCRIPTION
+    # SLIDE 15: MODULES DESCRIPTION
     # ------------------------------------------------------------------
-    s13 = prs.slides.add_slide(blank_layout)
-    add_content_chrome(s13, blue_rgb, "Modules Description")
+    s15_mod = prs.slides.add_slide(blank_layout)
+    add_content_chrome(s15_mod, blue_rgb, "Modules Description")
     add_bullets(
-        s13,
+        s15_mod,
         [
             (
                 "Multi-Backend API Client (harness/api_client.py): ",
-                "Pure-stdlib .env loader, Groq/Gemini/OpenRouter/OpenAI/Ollama client, HTTP 429 exponential backoff, secret redaction ([REDACTED]), and token telemetry.",
+                "Pure-stdlib .env loader for Groq/Gemini/OpenRouter/OpenAI/Ollama, HTTP 429 exponential backoff, secret redaction, and token telemetry.",
             ),
             (
-                "Traceback-Aware Error Compactor (harness/error_compactor.py): ",
-                "Extracts exit code, FAILED IDs, E AssertionError diffs, and user frames while stripping library noise; emits normalized SHA-1 error signatures.",
+                "Error Compactor (harness/error_compactor.py): ",
+                "Extracts exit code, FAILED IDs, AssertionError diffs, and user frames; emits normalized SHA-1 error signatures.",
             ),
             (
-                "Loop Breaker & Snapshot Rollback (harness/loop_breaker.py): ",
-                "Tracks pre-edit in-memory snapshots, catches repeated error signatures (threshold=2) and A -> B -> A oscillations, rolls back bad edits, and injects strategy resets.",
+                "Progress Ledger & Regression Rollback (harness/progress_ledger.py — NOVEL): ",
+                "Tracks monotonic Best-Known-Good pytest scores, auto-reverts regressing edits, and injects a compact Failed-Attempt Ledger to prevent patch amnesia.",
             ),
             (
-                "Test-Integrity Guard (harness/test_guard.py): ",
-                "Blocks file edits and shell tampering on test_*.py, *_test.py, conftest.py, and tests/, plus destructive commands (rm -rf, git reset --hard).",
+                "Loop Breaker (harness/loop_breaker.py): ",
+                "Detects repeated error signatures (threshold=2) and A -> B -> A file oscillations, rolling back edits and forcing strategy resets.",
             ),
             (
-                "Evaluation & Ablation Runner (run_eval.py & eval_suite/): ",
-                "20 self-contained buggy Python tasks with tamper-proof untouched-test grading, CSV/JSON exports, and HTML visual reporting.",
+                "Test Guard & Evaluator (harness/test_guard.py, run_eval.py): ",
+                "Blocks test_*.py tampering / destructive shell commands and grades 20 buggy Python tasks against untouched test files.",
             ),
         ],
-        top=1.50,
-        font_size=15.5,
-        space_after=10,
+        top=1.46,
+        font_size=14.8,
+        space_after=9,
         numbered=True,
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 14: METHODOLOGIES TO BE USED
+    # SLIDE 16: METHODOLOGIES TO BE USED
     # ------------------------------------------------------------------
-    s14 = prs.slides.add_slide(blank_layout)
-    add_content_chrome(s14, blue_rgb, "Methodologies to be Used")
+    s16_meth = prs.slides.add_slide(blank_layout)
+    add_content_chrome(s16_meth, blue_rgb, "Methodologies to be Used")
     add_bullets(
-        s14,
+        s16_meth,
         [
             (
                 "Modular Derivative Engineering: ",
-                "Subclass baseline MiniAgent so all 18 upstream unit tests remain passing while isolating each new reliability module.",
+                "Subclass baseline MiniAgent so all 18 upstream unit tests continue passing while isolating each reliability module.",
             ),
             (
-                "Controlled 5-Mode Ablation Study: ",
-                "Evaluate identical tasks across baseline, compactor, loop_breaker, test_guard, and full modes to measure individual and combined gains.",
+                "Controlled 6-Mode Ablation Study: ",
+                "Compare baseline, compactor, loop_breaker, test_guard, progress_ledger, and full modes on identical tasks to isolate each module's contribution.",
             ),
             (
                 "20-Task Bug-Fix Benchmark Construction: ",
-                "20 realistic Python defects (off-by-one, mutable defaults, intervals, CSV, LRU cache, semver, rate limiter, topo sort, regex, RAG chunker, multi-file logs, etc.).",
+                "20 self-contained Python defects (pagination, mutable defaults, intervals, CSV, LRU cache, semver, rate limiter, topo sort, regex, RAG chunker, multi-file logs, etc.).",
             ),
             (
                 "Tamper-Proof Ground-Truth Grading: ",
-                "Restore original untouched test files inside isolated temp copies before final pytest verification.",
+                "Restore original untouched test files in isolated temp directories before final pytest verification.",
             ),
             (
-                "Quantitative Evaluation Metrics: ",
-                "Diagnostic Retention (%), Log/Token Reduction (%), Pass@1 Solve Rate (%), Turns to Fix, Loops Caught, Rollbacks, and Guard Blocks.",
+                "Quantitative Metrics: ",
+                "Assertion Retention (%), Log Shrink vs. Raw (%), Pass@1 Solve Rate (%), Turns to Fix, Loops Caught, Regressions Rolled Back, and Guard Blocks.",
             ),
         ],
-        top=1.55,
-        font_size=16.5,
+        top=1.52,
+        font_size=16,
         space_after=11,
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 15: SOFTWARE STACK
+    # SLIDE 17: SOFTWARE STACK
     # ------------------------------------------------------------------
-    s15 = prs.slides.add_slide(blank_layout)
-    add_content_chrome(s15, blue_rgb, "Software Stack")
+    s17_stack = prs.slides.add_slide(blank_layout)
+    add_content_chrome(s17_stack, blue_rgb, "Software Stack")
 
-    tb_stack = s15.shapes.add_textbox(Inches(0.85), Inches(1.52), Inches(8.4), Inches(5.1))
+    tb_stack = s17_stack.shapes.add_textbox(Inches(0.85), Inches(1.50), Inches(8.4), Inches(5.15))
     tf_st = tb_stack.text_frame
     tf_st.word_wrap = True
 
@@ -954,7 +987,10 @@ def build_presentation() -> Path:
             "LLM Backends",
             ["Free OpenAI-compatible APIs (Groq llama-3.1-8b-instant, Gemini 2.0 Flash, OpenRouter) & Local Ollama"],
         ),
-        ("Testing, Version Control & Reporting", ["pytest (27/27 automated tests passing)", "Git & GitHub (Apache-2.0 derivative)", "CSV / JSON artifacts & Standalone HTML/SVG report"]),
+        (
+            "Testing, Version Control & Reporting",
+            ["pytest (29/29 automated tests passing)", "Git & GitHub (Apache-2.0 derivative)", "CSV / JSON artifacts & Standalone HTML/SVG report"],
+        ),
         ("Hardware Requirement", ["Standard Student Laptop / Desktop (CPU-only, no GPU needed)"]),
     ]
 
@@ -981,25 +1017,26 @@ def build_presentation() -> Path:
             ri.font.color.rgb = TEXT_DARK
 
     # ------------------------------------------------------------------
-    # SLIDE 16: PRELIMINARY PHASE-0 RESULTS (Real Reproducible Charts)
+    # SLIDE 18: PRELIMINARY PHASE-0 RESULTS (Real Reproducible Charts)
     # ------------------------------------------------------------------
-    s16 = prs.slides.add_slide(blank_layout)
-    add_content_chrome(s16, blue_rgb, "Preliminary Phase-0 Results")
+    s18_res = prs.slides.add_slide(blank_layout)
+    add_content_chrome(s18_res, blue_rgb, "Preliminary Phase-0 Results")
 
-    # Top KPI summary bar
+    full_total = stress_data["by_mode"]["full"]["total"]
+    full_passed = stress_data["by_mode"]["full"]["passed"]
     kpi_items = [
         ("20 / 20", "Real Buggy Tasks\nVerified Failing"),
         ("0/20 -> 20/20", "Assertion Lines Kept\n(20 Benchmark Tasks)"),
         ("-63.9% vs. Raw", "Avg. Log Shrink\n(More Than Baseline Sends)"),
-        ("6 / 6", "Offline Stress Checks\n(Not Live-Model Solve Rate)"),
-        ("27 / 27", "Automated Unit &\nHarness Tests Pass"),
+        (f"{full_passed} / {full_total}", "Offline Stress Checks\n(Not Live-Model Solve Rate)"),
+        ("29 / 29", "Automated Unit &\nHarness Tests Pass"),
     ]
     kpi_w = 1.72
     kpi_gap = 0.12
     kpi_x0 = 0.46
     for idx, (val, desc) in enumerate(kpi_items):
         x = kpi_x0 + idx * (kpi_w + kpi_gap)
-        card = s16.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(1.45), Inches(kpi_w), Inches(1.04))
+        card = s18_res.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(1.45), Inches(kpi_w), Inches(1.04))
         card.adjustments[0] = 0.15
         card.fill.solid()
         card.fill.fore_color.rgb = LIGHT_BLUE_BG
@@ -1025,12 +1062,10 @@ def build_presentation() -> Path:
         rk2.font.size = Pt(8.5)
         rk2.font.color.rgb = TEXT_DARK
 
-    # Two side-by-side real charts
-    s16.shapes.add_picture(str(chart1_path), Inches(0.42), Inches(2.65), width=Inches(4.52))
-    s16.shapes.add_picture(str(chart2_path), Inches(5.06), Inches(2.65), width=Inches(4.52))
+    s18_res.shapes.add_picture(str(chart1_path), Inches(0.42), Inches(2.65), width=Inches(4.52))
+    s18_res.shapes.add_picture(str(chart2_path), Inches(5.06), Inches(2.65), width=Inches(4.52))
 
-    # Footnote explaining Phase 0 vs Phase 1 honestly
-    tb_fn = s16.shapes.add_textbox(Inches(0.35), Inches(6.22), Inches(9.30), Inches(0.60))
+    tb_fn = s18_res.shapes.add_textbox(Inches(0.35), Inches(6.22), Inches(9.30), Inches(0.60))
     tf_fn = tb_fn.text_frame
     tf_fn.word_wrap = True
     p_fn = tf_fn.paragraphs[0]
@@ -1038,7 +1073,7 @@ def build_presentation() -> Path:
     r_fn = p_fn.add_run()
     r_fn.text = (
         "Exp A: Compactor avg. 1,201.5 chars (-63.9% vs. 3,393.8 raw; more than baseline's 926-char clip) while retaining assertion lines in all 20 tasks. "
-        "Exp B is offline harness verification, not a live-model solve rate (Phase 1 runs live LLMs)."
+        "Exp B is offline harness verification across 6 modes (incl. ProgressLedger), not a live-model solve rate."
     )
     r_fn.font.name = FONT_SERIF
     r_fn.font.size = Pt(10.5)
@@ -1046,11 +1081,11 @@ def build_presentation() -> Path:
     r_fn.font.color.rgb = TEXT_MUTED
 
     # ------------------------------------------------------------------
-    # SLIDE 17: THANK YOU
+    # SLIDE 19: THANK YOU
     # ------------------------------------------------------------------
-    s17 = prs.slides.add_slide(blank_layout)
-    add_content_chrome(s17, blue_rgb, None)
-    tb_ty = s17.shapes.add_textbox(Inches(1.0), Inches(2.95), Inches(8.0), Inches(1.20))
+    s19_ty = prs.slides.add_slide(blank_layout)
+    add_content_chrome(s19_ty, blue_rgb, None)
+    tb_ty = s19_ty.shapes.add_textbox(Inches(1.0), Inches(2.95), Inches(8.0), Inches(1.20))
     p_ty = tb_ty.text_frame.paragraphs[0]
     p_ty.alignment = PP_ALIGN.CENTER
     r_ty = p_ty.add_run()

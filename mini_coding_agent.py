@@ -1,6 +1,6 @@
 # Modified from upstream rasbt/mini-coding-agent (Apache-2.0, Copyright 2026 Sebastian Raschka)
 # to support optional OpenAI-compatible API backends and modular reliability harness modes
-# (baseline, compactor, loop_breaker, test_guard, full). All original behavior is preserved
+# (baseline, compactor, loop_breaker, test_guard, progress_ledger, full). All original behavior is preserved
 # when invoked with default arguments.
 
 import argparse
@@ -1002,7 +1002,7 @@ def build_arg_parser():
     parser.add_argument("--min-interval", type=float, default=0.0, help="Minimum seconds between API requests.")
     parser.add_argument(
         "--mode",
-        choices=("baseline", "compactor", "loop_breaker", "test_guard", "full"),
+        choices=("baseline", "compactor", "loop_breaker", "test_guard", "progress_ledger", "full"),
         default="baseline",
         help="Harness reliability mode.",
     )

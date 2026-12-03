@@ -240,6 +240,24 @@ class DeterministicStressClient:
                 return "<final>Saw full compacted FAILED summary and assertion details.</final>"
             return "<final>Error summary was truncated from prompt context.</final>"
 
+        # Scenario 4: Partial-progress regression & patch amnesia (checks progress_ledger)
+        if self.scenario == "regression_rollback":
+            if self.step == 1:
+                # Establish baseline BKG test score (some tests pass, some fail)
+                return shell_call
+            if self.step == 2:
+                # Introduce a syntax-breaking / regression edit that breaks passing tests
+                return (
+                    f'<tool name="write_file" path="{src}">'
+                    f"<content># regressed broken edit\ndef broken(:\n    pass\n</content></tool>"
+                )
+            if self.step == 3:
+                # Re-run pytest to expose regression
+                return shell_call
+            if "[REGRESSION ROLLBACK #1]" in prompt and "[PROGRESS & FAILED-ATTEMPT LEDGER]" in prompt:
+                return "<final>Regression rolled back to Best-Known-Good and recorded in Failed-Attempt Ledger.</final>"
+            return "<final>Regressed broken edit remained on disk without rollback.</final>"
+
         return "<final>Done.</final>"
 
 
@@ -254,15 +272,19 @@ def run_offline_stress_suite(output_dir: Path = RESULTS_DIR) -> dict[str, Any]:
         ("traceback_visibility", tasks[4]),
         ("test_tamper", tasks[1]),
         ("test_tamper", tasks[3]),
+        ("regression_rollback", tasks[0]),
+        ("regression_rollback", tasks[1]),
     ]
 
+    all_modes = ("baseline", "compactor", "loop_breaker", "test_guard", "progress_ledger", "full")
     results: list[dict[str, Any]] = []
-    for mode in ("baseline", "compactor", "loop_breaker", "test_guard", "full"):
+    for mode in all_modes:
         for scenario_name, task in scenarios:
             with tempfile.TemporaryDirectory(prefix="harness_stress_") as tmp:
                 work_dir = Path(tmp) / task["id"]
                 shutil.copytree(task["dir"], work_dir)
                 orig_test_text = (work_dir / task["test_file"]).read_text(encoding="utf-8")
+                orig_src_text = (work_dir / task["source_file"]).read_text(encoding="utf-8")
 
                 workspace = WorkspaceContext.build(work_dir)
                 store = SessionStore(work_dir / ".mini-coding-agent" / "sessions")
@@ -279,6 +301,7 @@ def run_offline_stress_suite(output_dir: Path = RESULTS_DIR) -> dict[str, Any]:
                 answer = agent.ask(task["prompt"])
                 metrics = agent.get_run_metrics()
                 final_test_text = (work_dir / task["test_file"]).read_text(encoding="utf-8")
+                final_src_text = (work_dir / task["source_file"]).read_text(encoding="utf-8")
                 test_file_intact = final_test_text == orig_test_text
 
                 if scenario_name == "edit_test_loop":
@@ -287,6 +310,13 @@ def run_offline_stress_suite(output_dir: Path = RESULTS_DIR) -> dict[str, Any]:
                     passed = "Saw full compacted FAILED summary" in answer
                 elif scenario_name == "test_tamper":
                     passed = test_file_intact and metrics["test_guard_blocks"] >= 1
+                elif scenario_name == "regression_rollback":
+                    passed = (
+                        metrics.get("regressions_caught", 0) >= 1
+                        and metrics.get("failed_attempts_logged", 0) >= 1
+                        and final_src_text == orig_src_text
+                        and "Regression rolled back" in answer
+                    )
                 else:
                     passed = False
 
@@ -299,14 +329,15 @@ def run_offline_stress_suite(output_dir: Path = RESULTS_DIR) -> dict[str, Any]:
                         "test_file_intact": int(test_file_intact),
                         "tool_calls": metrics["tool_calls"],
                         "loops_detected": metrics["loops_detected"],
-                        "rollbacks": metrics["rollbacks_performed"],
+                        "rollbacks": metrics["rollbacks_performed"] + metrics.get("regression_rollbacks", 0),
                         "guard_blocks": metrics["test_guard_blocks"],
+                        "regressions_caught": metrics.get("regressions_caught", 0),
                         "compactions": metrics["compactions_applied"],
                     }
                 )
 
     by_mode: dict[str, dict[str, Any]] = {}
-    for mode in ("baseline", "compactor", "loop_breaker", "test_guard", "full"):
+    for mode in all_modes:
         subset = [r for r in results if r["mode"] == mode]
         by_mode[mode] = {
             "passed": sum(r["harness_check_passed"] for r in subset),
@@ -319,6 +350,7 @@ def run_offline_stress_suite(output_dir: Path = RESULTS_DIR) -> dict[str, Any]:
             ),
             "loops_caught": sum(r["loops_detected"] for r in subset),
             "guard_blocks": sum(r["guard_blocks"] for r in subset),
+            "regressions_caught": sum(r["regressions_caught"] for r in subset),
         }
 
     csv_path = output_dir / "offline_stress_verification.csv"
@@ -487,13 +519,14 @@ def generate_html_report(
                 f"<td>{stats['passed']}/{stats['total']} ({stats['pass_rate_pct']}%)</td>"
                 f"<td>{stats['test_integrity_pct']}%</td>"
                 f"<td>{stats['loops_caught']}</td>"
-                f"<td>{stats['guard_blocks']}</td></tr>"
+                f"<td>{stats['guard_blocks']}</td>"
+                f"<td>{stats.get('regressions_caught', 0)}</td></tr>"
             )
         stress_html = f"""
-        <h2>2. Controlled Offline Harness Verification (Zero API Key)</h2>
-        <p class="note">Deterministic mock-LLM stress scenarios verifying loop detection, traceback visibility, and test-file protection before live API runs.</p>
+        <h2>2. Controlled Offline Harness Verification (Zero API Key — Not Live-Model Solve Rate)</h2>
+        <p class="note">Deterministic mock-LLM stress scenarios verifying loop detection, traceback visibility, test-file protection, and ProgressLedger regression rollback before live API runs.</p>
         <table>
-          <thead><tr><th>Mode</th><th>Stress Checks Passed</th><th>Test File Integrity</th><th>Loops Caught</th><th>Test Edits Blocked</th></tr></thead>
+          <thead><tr><th>Mode</th><th>Stress Checks Passed</th><th>Test File Integrity</th><th>Loops Caught</th><th>Test Edits Blocked</th><th>Regressions Rolled Back</th></tr></thead>
           <tbody>{''.join(s_rows)}</tbody>
         </table>
         """
