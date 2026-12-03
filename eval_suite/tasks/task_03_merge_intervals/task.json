@@ -1,0 +1,8 @@
+{
+  "id": "task_03_merge_intervals",
+  "title": "Fix interval merger for unsorted and touching ranges",
+  "category": "algorithms",
+  "source_file": "intervals.py",
+  "test_file": "test_intervals.py",
+  "prompt": "Fix intervals.py so unsorted, nested, and touching intervals merge properly."
+}

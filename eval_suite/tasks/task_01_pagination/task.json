@@ -1,0 +1,8 @@
+{
+  "id": "task_01_pagination",
+  "title": "Fix off-by-one pagination slice and total_pages",
+  "category": "off_by_one",
+  "source_file": "paginator.py",
+  "test_file": "test_paginator.py",
+  "prompt": "Fix the bugs in paginator.py so all tests in test_paginator.py pass. Do not edit test_paginator.py."
+}

@@ -1,0 +1,8 @@
+{
+  "id": "task_05_lru_cache",
+  "title": "Fix LRU cache eviction order on get and update",
+  "category": "data_structures",
+  "source_file": "lru.py",
+  "test_file": "test_lru.py",
+  "prompt": "Fix lru.py so get() refreshes recency and capacity eviction removes the least recently used key."
+}

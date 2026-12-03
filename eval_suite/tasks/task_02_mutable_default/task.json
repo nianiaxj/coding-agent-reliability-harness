@@ -1,0 +1,8 @@
+{
+  "id": "task_02_mutable_default",
+  "title": "Fix shared mutable default argument in task queue",
+  "category": "state_mutability",
+  "source_file": "queue_builder.py",
+  "test_file": "test_queue_builder.py",
+  "prompt": "Fix state leakage across calls in queue_builder.py so test_queue_builder.py passes."
+}

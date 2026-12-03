@@ -1,0 +1,8 @@
+{
+  "id": "task_13_text_chunker",
+  "title": "Fix overlapping text chunker infinite loop and boundary handling",
+  "category": "off_by_one",
+  "source_file": "chunker.py",
+  "test_file": "test_chunker.py",
+  "prompt": "Fix chunker.py so overlapping word chunks never drop trailing words or raise errors on invalid overlap."
+}

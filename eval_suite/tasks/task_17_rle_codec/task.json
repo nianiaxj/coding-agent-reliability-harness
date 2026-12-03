@@ -1,0 +1,8 @@
+{
+  "id": "task_17_rle_codec",
+  "title": "Fix run-length encoder/decoder for multi-digit counts",
+  "category": "parsing",
+  "source_file": "rle.py",
+  "test_file": "test_rle.py",
+  "prompt": "Fix rle.py so encode and decode round-trip strings with counts >= 10 and empty strings."
+}

@@ -1,0 +1,8 @@
+{
+  "id": "task_04_csv_parser",
+  "title": "Fix CSV parser handling quoted commas and escaped quotes",
+  "category": "parsing",
+  "source_file": "simple_csv.py",
+  "test_file": "test_simple_csv.py",
+  "prompt": "Fix simple_csv.py to correctly parse quoted fields containing commas and escaped quotes."
+}

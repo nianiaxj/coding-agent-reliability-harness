@@ -1,0 +1,8 @@
+{
+  "id": "task_08_nested_dict",
+  "title": "Fix deep merge and dotted key path lookup",
+  "category": "data_structures",
+  "source_file": "config_merge.py",
+  "test_file": "test_config_merge.py",
+  "prompt": "Fix config_merge.py so deep_merge does not mutate inputs and get_path handles falsy values."
+}

@@ -1,0 +1,8 @@
+{
+  "id": "task_20_noisy_traceback",
+  "title": "Fix multi-step validation pipeline (verbose pytest traceback stress test)",
+  "category": "multi_file",
+  "source_file": "pipeline.py",
+  "test_file": "test_pipeline.py",
+  "prompt": "Fix pipeline.py so record normalization, deduplication, and scoring pass all tests in test_pipeline.py."
+}

@@ -1,0 +1,8 @@
+{
+  "id": "task_18_matrix_rotate",
+  "title": "Fix 90-degree clockwise matrix rotation without mutating input",
+  "category": "algorithms",
+  "source_file": "matrix.py",
+  "test_file": "test_matrix.py",
+  "prompt": "Fix matrix.py so rotate_cw rotates rectangular and square matrices 90 degrees clockwise without mutating input."
+}

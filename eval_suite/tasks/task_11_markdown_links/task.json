@@ -1,0 +1,8 @@
+{
+  "id": "task_11_markdown_links",
+  "title": "Fix markdown link extractor ignoring image links and inline code",
+  "category": "regex",
+  "source_file": "md_links.py",
+  "test_file": "test_md_links.py",
+  "prompt": "Fix md_links.py to extract markdown links while skipping image links (![...]) and inline code blocks."
+}

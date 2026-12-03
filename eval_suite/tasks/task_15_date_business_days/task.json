@@ -1,0 +1,8 @@
+{
+  "id": "task_15_date_business_days",
+  "title": "Fix business day adder handling weekends and holidays",
+  "category": "concurrency_time",
+  "source_file": "bizdays.py",
+  "test_file": "test_bizdays.py",
+  "prompt": "Fix bizdays.py so add_business_days skips Saturdays, Sundays, and given holiday dates."
+}

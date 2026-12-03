@@ -1,0 +1,8 @@
+{
+  "id": "task_07_rate_limiter",
+  "title": "Fix sliding-window rate limiter timestamp pruning",
+  "category": "concurrency_time",
+  "source_file": "limiter.py",
+  "test_file": "test_limiter.py",
+  "prompt": "Fix limiter.py so expired timestamps are pruned accurately per user key."
+}

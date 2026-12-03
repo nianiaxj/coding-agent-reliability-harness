@@ -1,0 +1,8 @@
+{
+  "id": "task_10_topo_sort",
+  "title": "Fix topological dependency resolver and cycle detection",
+  "category": "graphs",
+  "source_file": "deps.py",
+  "test_file": "test_deps.py",
+  "prompt": "Fix deps.py so dependencies appear before dependents in deterministic alphabetical order and cycles raise ValueError."
+}

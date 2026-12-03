@@ -1,0 +1,8 @@
+{
+  "id": "task_16_json_flatten",
+  "title": "Fix recursive JSON flattener handling lists and empty containers",
+  "category": "data_structures",
+  "source_file": "flattener.py",
+  "test_file": "test_flattener.py",
+  "prompt": "Fix flattener.py to flatten nested dicts and lists using dot notation."
+}

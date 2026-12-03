@@ -1,0 +1,8 @@
+{
+  "id": "task_09_invoice_math",
+  "title": "Fix currency rounding and discount order in invoice calculator",
+  "category": "numeric_precision",
+  "source_file": "invoice.py",
+  "test_file": "test_invoice.py",
+  "prompt": "Fix invoice.py using exact Decimal arithmetic so discount, GST tax, and totals match test_invoice.py."
+}

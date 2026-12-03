@@ -1,0 +1,8 @@
+{
+  "id": "task_06_semver",
+  "title": "Fix semantic version comparison and sorting",
+  "category": "parsing",
+  "source_file": "semver.py",
+  "test_file": "test_semver.py",
+  "prompt": "Fix semver.py so version comparison handles numeric components and prerelease precedence."
+}

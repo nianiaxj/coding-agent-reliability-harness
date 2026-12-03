@@ -1,0 +1,8 @@
+{
+  "id": "task_19_cli_flags",
+  "title": "Fix lightweight CLI flag parser for --key=value and boolean flags",
+  "category": "parsing",
+  "source_file": "flag_parser.py",
+  "test_file": "test_flag_parser.py",
+  "prompt": "Fix flag_parser.py to parse --key value, --key=value, boolean flags, and positional args."
+}

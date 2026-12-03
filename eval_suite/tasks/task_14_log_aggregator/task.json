@@ -1,0 +1,8 @@
+{
+  "id": "task_14_log_aggregator",
+  "title": "Fix multi-file log aggregator timestamp sorting and level counts",
+  "category": "multi_file",
+  "source_file": "aggregator.py",
+  "test_file": "test_aggregator.py",
+  "prompt": "Fix aggregator.py and parser_helper.py so malformed lines are skipped and ERROR/WARN counts match."
+}

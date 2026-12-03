@@ -1,0 +1,8 @@
+{
+  "id": "task_12_url_query",
+  "title": "Fix URL query parameter updater preserving multi-values and fragments",
+  "category": "parsing",
+  "source_file": "url_utils.py",
+  "test_file": "test_url_utils.py",
+  "prompt": "Fix url_utils.py so update_query merges parameters cleanly, drops None values, and keeps URL fragments."
+}
