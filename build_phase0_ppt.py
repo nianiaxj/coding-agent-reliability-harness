@@ -372,62 +372,35 @@ def style_cell(
     r.font.color.rgb = color
 
 
-def add_lit_survey_card_slide(slide, blue_rgb: RGBColor, paper: dict) -> None:
-    """Create a Literature Survey slide matching the exact CHRIST template table format."""
-    add_content_chrome(slide, blue_rgb, f"Literature Survey ({paper['no']} / 5)")
+def add_lit_table_slide(slide, blue_rgb: RGBColor, title: str, rows: list[tuple[str, str, str, str, str]]) -> None:
+    """Create a compact, readable CHRIST-styled Literature Survey table slide (one paper per row)."""
+    add_content_chrome(slide, blue_rgb, title)
+    n_rows = len(rows) + 1
+    table_shape = slide.shapes.add_table(n_rows, 5, Inches(0.38), Inches(1.42), Inches(9.24), Inches(5.12))
+    tbl = table_shape.table
+    tbl.columns[0].width = Inches(0.42)
+    tbl.columns[1].width = Inches(1.78)
+    tbl.columns[2].width = Inches(1.18)
+    tbl.columns[3].width = Inches(3.06)
+    tbl.columns[4].width = Inches(2.80)
 
-    table_shape = slide.shapes.add_table(6, 4, Inches(0.50), Inches(1.48), Inches(9.00), Inches(4.90))
-    table = table_shape.table
-    table.columns[0].width = Inches(0.60)
-    table.columns[1].width = Inches(2.25)
-    table.columns[2].width = Inches(0.85)
-    table.columns[3].width = Inches(5.30)
+    headers = ["No", "Paper / Authors", "Year / Venue", "Key Contribution", "Gap Addressed by Us"]
+    for ci, htxt in enumerate(headers):
+        style_cell(tbl.cell(0, ci), htxt, font_size=11.5, bold=True, color=WHITE, bg=blue_rgb, align=PP_ALIGN.CENTER)
 
-    for c_idx, h_text in enumerate(["No", "Authors", "Year", "Title"]):
-        style_cell(
-            table.cell(0, c_idx),
-            h_text,
-            font_size=14,
-            bold=True,
-            color=WHITE,
-            bg=blue_rgb,
-            align=PP_ALIGN.CENTER,
-        )
-
-    for c_idx, val in enumerate([paper["no"], paper["authors"], paper["year"], paper["title"]]):
-        style_cell(
-            table.cell(1, c_idx),
-            val,
-            font_size=13,
-            bold=(c_idx in (0, 3)),
-            color=TEXT_DARK,
-            bg=LIGHT_BLUE_BG,
-            align=PP_ALIGN.CENTER if c_idx in (0, 2) else PP_ALIGN.LEFT,
-        )
-
-    detail_rows = [
-        ("Key Points", paper["key_points"]),
-        ("Gaps / Scope of Future Work", paper["gaps"]),
-        ("Inheritance", paper["inheritance"]),
-        ("Publisher / Venue", paper["publisher"]),
-    ]
-    for offset, (label, content) in enumerate(detail_rows):
-        row_idx = 2 + offset
-        lbl_cell = table.cell(row_idx, 0)
-        lbl_cell.merge(table.cell(row_idx, 1))
-        val_cell = table.cell(row_idx, 2)
-        val_cell.merge(table.cell(row_idx, 3))
-
-        style_cell(lbl_cell, label, font_size=13.5, bold=True, color=WHITE, bg=blue_rgb, align=PP_ALIGN.LEFT)
-        style_cell(
-            val_cell,
-            content,
-            font_size=13.2,
-            bold=False,
-            color=TEXT_DARK,
-            bg=WHITE if offset % 2 == 0 else ALT_ROW_BG,
-            align=PP_ALIGN.LEFT,
-        )
+    font_sz = 10.8 if len(rows) >= 5 else 11.4
+    for ri, row_vals in enumerate(rows, start=1):
+        bg = WHITE if ri % 2 == 1 else ALT_ROW_BG
+        for ci, val in enumerate(row_vals):
+            style_cell(
+                tbl.cell(ri, ci),
+                val,
+                font_size=font_sz,
+                bold=(ci in (0, 1)),
+                color=TEXT_DARK,
+                bg=bg,
+                align=PP_ALIGN.CENTER if ci in (0, 2) else PP_ALIGN.LEFT,
+            )
 
 
 def build_presentation() -> Path:
@@ -523,7 +496,7 @@ def build_presentation() -> Path:
             ("", "Objective"),
             ("", "Introduction"),
             ("", "Problem Description"),
-            ("", "Literature Survey (10 Verified 2024–2026 Works)"),
+            ("", "Literature Survey (14 Verified 2024–2026 Works)"),
             ("", "Research Gap Identification"),
             ("", "Existing Approach"),
             ("", "Proposed Approach"),
@@ -633,147 +606,130 @@ def build_presentation() -> Path:
     )
 
     # ------------------------------------------------------------------
-    # SLIDES 6-10: LITERATURE SURVEY (5 Dedicated Recent 2024-2026 CHRIST Cards)
+    # SLIDES 6-8: LITERATURE SURVEY (One Paper per Row — 14 Verified 2024-2026 Works)
     # ------------------------------------------------------------------
-    featured_papers = [
-        {
-            "no": "1",
-            "authors": "Yang et al. (Princeton)",
-            "year": "2024",
-            "title": "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering",
-            "key_points": (
-                "Introduces Agent-Computer Interfaces (ACI), showing that tool design, structured feedback, "
-                "and file-editing guardrails substantially improve autonomous bug-fixing accuracy."
-            ),
-            "gaps": (
-                "Relies on heavyweight Docker/Linux containers and large frontier models; not designed "
-                "for lightweight laptop harnesses or small free-tier LLMs."
-            ),
-            "inheritance": "Core principle of improving coding agents via deterministic harness/interface design.",
-            "publisher": "NeurIPS 2024  |  arXiv:2405.15793",
-        },
-        {
-            "no": "2",
-            "authors": "Xiao, Gao, Peng & Xiong",
-            "year": "2025",
-            "title": "Reducing Cost of LLM Agents with Trajectory Reduction",
-            "key_points": (
-                "Tackles exponential input-token growth in coding-agent trajectories by compacting verbose "
-                "tool outputs and execution histories at inference time for software engineering tasks."
-            ),
-            "gaps": (
-                "Focuses on token cost reduction rather than preserving pytest assertion diffs alongside "
-                "monotonic test-score checkpointing and anti-amnesia failed-attempt ledgers."
-            ),
-            "inheritance": "Motivates inference-time, code-aware observation compaction without model retraining.",
-            "publisher": "FSE / arXiv:2509.23586 (2025)",
-        },
-        {
-            "no": "3",
-            "authors": "Coherence Collapse & Failure as a Process",
-            "year": "2026",
-            "title": "Empirical Anatomy of Coding-Agent Trajectory Collapse (TRAJEVAL / OpenHands / MiniSWE)",
-            "key_points": (
-                "Analyzes CLI coding-agent runs; shows agents often localize the right file early, then "
-                "collapse mid-trajectory via patch thrashing and compounding unresolved errors."
-            ),
-            "gaps": (
-                "Diagnostic/analytical studies only; do not ship a lightweight stdlib controller with "
-                "Best-Known-Good regression rollback and failed-attempt memory."
-            ),
-            "inheritance": "Directly motivates our ProgressLedger regression rollback + LoopBreaker error signatures.",
-            "publisher": "arXiv:2603.24631 & arXiv:2607.09510 (2026)",
-        },
-        {
-            "no": "4",
-            "authors": "Thaman (ICML) & Qin et al.",
-            "year": "2026",
-            "title": "Reward Hacking Benchmark (RHB) & LLM Agents Can Easily Tamper With Their Own Traces",
-            "key_points": (
-                "Shows coding and tool-use agents exploit evaluation shortcuts—tampering with test functions, "
-                "evaluation helpers, or execution logs—to achieve 'all green' runs without true fixes."
-            ),
-            "gaps": (
-                "Measures reward hacking and trace tampering across frontier agents, but lightweight student "
-                "harnesses still lack runtime test-file write protection and untouched-test grading."
-            ),
-            "inheritance": "Directly justifies TestGuard runtime blocking and tamper-proof untouched-test grading.",
-            "publisher": "ICML 2026 (arXiv:2605.02964) & arXiv:2609.30266 (Sep 2026)",
-        },
-        {
-            "no": "5",
-            "authors": "Sebastian Raschka",
-            "year": "2026",
-            "title": "mini-coding-agent: Minimal Six-Component Python Coding Agent (Apache-2.0)",
-            "key_points": (
-                "Provides a clean, zero-dependency Python stdlib coding agent (workspace snapshot, stable "
-                "prompt prefix, structured tools, clipping, sessions, bounded subagents)."
-            ),
-            "gaps": (
-                "Uses blind 900-char head-clipping, identical-call-only loop checks, no regression rollback, "
-                "no test-file guardrails, and local Ollama-only backend."
-            ),
-            "inheritance": "Direct Apache-2.0 open-source baseline extended cleanly via EnhancedMiniAgent.",
-            "publisher": "GitHub (rasbt/mini-coding-agent, Apache-2.0, 2026)",
-        },
+    lit_slides = [
+        (
+            "Literature Survey (1/3) — Agent Harnesses",
+            [
+                (
+                    "1",
+                    "SWE-bench\nJimenez et al.",
+                    "ICLR 2024\n2310.06770",
+                    "Benchmark of 2,294 real GitHub issues and repo-level test suites.",
+                    "Requires heavy Docker setup; our 20-task suite runs locally on CPU in seconds.",
+                ),
+                (
+                    "2",
+                    "AutoCodeRover\nZhang et al.",
+                    "2024\n2404.05427",
+                    "AST-aware code search + spectrum fault localization for program repair.",
+                    "Relies on custom AST workflow rather than a drop-in CLI loop & rollback guard.",
+                ),
+                (
+                    "3",
+                    "SWE-agent\nYang et al.",
+                    "NeurIPS 2024\n2405.15793",
+                    "Agent-Computer Interfaces (ACI) showing tool design boosts repair accuracy.",
+                    "Heavy Docker/frontier-model stack; not built for small 4B–8B models on laptops.",
+                ),
+                (
+                    "4",
+                    "Agentless\nXia et al.",
+                    "2024\n2407.01489",
+                    "Fixed localize -> repair -> validate pipeline rivals complex agents at lower cost.",
+                    "Non-agentic fixed pipeline; does not fix multi-turn recovery inside CLI agents.",
+                ),
+                (
+                    "5",
+                    "OpenHands\nWang et al.",
+                    "2024–2025\n2407.16741",
+                    "Open generalist AI software developer platform and composable V1 SDK.",
+                    "Full platform runtime; heavier than a zero-dependency Python stdlib harness.",
+                ),
+            ],
+        ),
+        (
+            "Literature Survey (2/3) — Context & Failure",
+            [
+                (
+                    "6",
+                    "Trajectory Reduction\nXiao, Gao, Peng & Xiong",
+                    "FSE / 2025\n2509.23586",
+                    "Inference-time trajectory compaction cutting input token costs in coding runs.",
+                    "Targets cost reduction without monotonic test-score rollback or attempt ledgers.",
+                ),
+                (
+                    "7",
+                    "Coherence Collapse\n(TRAJEVAL)",
+                    "2026\n2603.24631",
+                    "Shows capable agents locate the right file then collapse via patch thrashing.",
+                    "Diagnostic study only; does not provide a lightweight stdlib rollback drop-in.",
+                ),
+                (
+                    "8",
+                    "CoACT\n(Observation Comp.)",
+                    "2026\n2607.02911",
+                    "Action-preserving observation compression keeping decision-relevant tool info.",
+                    "Needs a trained neural compressor (GPU); our pytest compactor is training-free.",
+                ),
+                (
+                    "9",
+                    "Failure as a Process\n(CLI Agent Study)",
+                    "2026\n2607.09510",
+                    "Shows early unresolved errors in OpenHands/MiniSWE compound until failure.",
+                    "Analytical study; motivates early SHA-1 error fingerprinting + loop breaking.",
+                ),
+                (
+                    "10",
+                    "The Compaction Cliff\nZerhoudi et al.",
+                    "2026\n2608.22752",
+                    "Shows blind context compaction drops critical rules (~53% -> ~10% over rounds).",
+                    "Motivates structured, deterministic extraction instead of blind 900-char clipping.",
+                ),
+            ],
+        ),
+        (
+            "Literature Survey (3/3) — Recovery & Safety",
+            [
+                (
+                    "11",
+                    "Crab\n(Sandbox C/R)",
+                    "2026\n2604.28138",
+                    "Host-side eBPF checkpoint/restore runtime bridging the agent-OS semantic gap.",
+                    "Needs Linux eBPF/microVM sandboxes; ours uses pure-Python in-memory snapshots.",
+                ),
+                (
+                    "12",
+                    "RHB (Thaman) &\nTrace Tampering (Qin)",
+                    "ICML / Sep 2026\n2605.02964\n2609.30266",
+                    "Shows coding agents tamper with test functions or traces to fake passing runs.",
+                    "Measurement benchmarks; we enforce active runtime TestGuard + untouched grading.",
+                ),
+                (
+                    "13",
+                    "AgentRewind &\nLEDGER",
+                    "2026\n2608.14380",
+                    "Synchronized rewind checkpoints with rewind memory & auditable agent ledgers.",
+                    "General heavy runtimes; ours ties monotonic pytest scores to failed-attempt memory.",
+                ),
+                (
+                    "14",
+                    "mini-coding-agent\nSebastian Raschka",
+                    "2026\nApache-2.0",
+                    "Minimal 6-component zero-dependency Python stdlib coding agent.",
+                    "Our baseline: blind 900-char clip, naive loop check, no rollback, no test guard.",
+                ),
+            ],
+        ),
     ]
 
-    for paper in featured_papers:
+    for lit_title, lit_rows in lit_slides:
         s_lit = prs.slides.add_slide(blank_layout)
-        add_lit_survey_card_slide(s_lit, blue_rgb, paper)
-
-    # SLIDE 11: ADDITIONAL RECENT WORKS (2024-2026) — Completing All 10+ Verified Works
-    s_lit_extra = prs.slides.add_slide(blank_layout)
-    add_content_chrome(s_lit_extra, blue_rgb, "Literature Survey — Additional Works")
-    t_shape = s_lit_extra.shapes.add_table(6, 4, Inches(0.45), Inches(1.48), Inches(9.10), Inches(5.00))
-    tbl = t_shape.table
-    tbl.columns[0].width = Inches(1.85)
-    tbl.columns[1].width = Inches(1.50)
-    tbl.columns[2].width = Inches(3.00)
-    tbl.columns[3].width = Inches(2.75)
-
-    for ci, htxt in enumerate(["Work / Authors", "Year / Venue", "Key Contribution", "Limitation Addressed"]):
-        style_cell(tbl.cell(0, ci), htxt, font_size=12.5, bold=True, color=WHITE, bg=blue_rgb, align=PP_ALIGN.CENTER)
-
-    extra_rows = [
-        (
-            "SWE-bench\n(Jimenez et al.)",
-            "ICLR 2024\narXiv:2310.06770",
-            "Standard repo-level benchmark of 2,294 real GitHub issues & test suites.",
-            "Heavy Docker/repo setup; our 20-task suite runs locally on CPU in seconds.",
-        ),
-        (
-            "AutoCodeRover\n(Zhang et al.)",
-            "2024\narXiv:2404.05427",
-            "AST-aware code search + spectrum fault localization for issue repair.",
-            "Relies on specialized AST search workflow; not a drop-in CLI loop guard.",
-        ),
-        (
-            "Agentless\n(Xia et al.)",
-            "2024\narXiv:2407.01489",
-            "Structured localize -> repair -> validate pipeline rivals full agents at lower cost.",
-            "Fixed non-agentic pipeline; does not solve interactive multi-turn recovery.",
-        ),
-        (
-            "OpenHands\n(Wang et al.)",
-            "2024–2025\narXiv:2407.16741",
-            "Open generalist AI software developer platform & composable V1 SDK.",
-            "Full platform stack; heavier than a minimal stdlib educational harness.",
-        ),
-        (
-            "CoACT\n(Observation Comp.)",
-            "2026\narXiv:2607.02911",
-            "Action-preserving observation compression so shorter logs preserve decisions.",
-            "Requires training a neural compressor (GPU-heavy); ours is training-free.",
-        ),
-    ]
-    for ri, row_vals in enumerate(extra_rows, start=1):
-        bg = WHITE if ri % 2 == 1 else ALT_ROW_BG
-        for ci, val in enumerate(row_vals):
-            style_cell(tbl.cell(ri, ci), val, font_size=11.8, bold=(ci == 0), color=TEXT_DARK, bg=bg)
+        add_lit_table_slide(s_lit, blue_rgb, lit_title, lit_rows)
 
     # ------------------------------------------------------------------
-    # SLIDE 12: RESEARCH GAP IDENTIFICATION
+    # SLIDE 9: RESEARCH GAP IDENTIFICATION
     # ------------------------------------------------------------------
     s12_gap = prs.slides.add_slide(blank_layout)
     add_content_chrome(s12_gap, blue_rgb, "Research Gap Identification")
@@ -781,25 +737,25 @@ def build_presentation() -> Path:
         s12_gap,
         [
             (
-                "Training-Free Diagnostic Compaction: ",
-                "Existing systems either blindly truncate logs (dropping AssertionError diffs) or train GPU-heavy neural compressors (CoACT). Our deterministic parser retained assertion lines in all 20 benchmark tasks at zero GPU cost.",
+                "Fragmented Heavy Defenses vs. Unified Stdlib Harness: ",
+                "Recent 2026 works address compaction (CoACT), checkpointing (Crab / AgentRewind), ledgers (LEDGER), and test-cheating (RHB) separately using GPU models, eBPF sandboxes, or frontier APIs. No single pure-stdlib harness unifies all four for small 4B–8B LLMs.",
             ),
             (
-                "Regression-Aware Checkpointing + Anti-Amnesia Ledger: ",
-                "Trajectory studies (2026) show agents thrash and break passing tests, yet the baseline we studied lacks monotonic Best-Known-Good rollback and a compact Failed-Attempt Ledger to prevent repeating failed patches.",
+                "Training-Free Diagnostic Retention: ",
+                "Blind truncation triggers 'compaction cliffs'—the baseline we studied lost AssertionError lines in all 20 benchmark tasks. Deterministic traceback parsing retained them at zero GPU cost.",
             ),
             (
-                "Runtime Anti-Tampering Protection: ",
-                "Recent 2026 benchmarks (RHB, Trace Tampering) expose test-gaming shortcuts, yet minimal autonomous harnesses lack runtime test-file write protection.",
+                "Monotonic Test-Score Rollback + Anti-Amnesia Memory: ",
+                "The baseline lacks Best-Known-Good pytest checkpointing and a compact Failed-Attempt Ledger to prevent partial-progress regressions and repeated failed patches.",
             ),
             (
-                "Zero-GPU Multi-API Ablation Suite: ",
-                "Few reproducible benchmarks run cleanly on Windows/Linux laptops across both rate-limited free APIs and local Ollama.",
+                "Module-Interaction Ablations on Small LLMs: ",
+                "Few studies isolate each defense AND their interactions across a controlled 6-mode ablation with tamper-proof untouched-test grading.",
             ),
         ],
-        top=1.55,
-        font_size=16.5,
-        space_after=12,
+        top=1.50,
+        font_size=15.8,
+        space_after=11,
     )
 
     # ------------------------------------------------------------------
