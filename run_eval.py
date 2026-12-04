@@ -494,10 +494,10 @@ def generate_html_report(
     for r in rows:
         raw_w = round(100.0 * r["raw_chars"] / max_chars, 1)
         cmp_w = round(100.0 * r["compactor_chars"] / max_chars, 1)
-        b_badge = "PASS" if r["baseline_preserves_failed_summary"] else "LOST"
-        c_badge = "PASS" if r["compactor_preserves_failed_summary"] else "LOST"
-        b_cls = "ok" if b_badge == "PASS" else "bad"
-        c_cls = "ok" if c_badge == "PASS" else "bad"
+        b_badge = "KEPT" if r["baseline_preserves_assertion"] else "LOST"
+        c_badge = "KEPT" if r["compactor_preserves_assertion"] else "LOST"
+        b_cls = "ok" if b_badge == "KEPT" else "bad"
+        c_cls = "ok" if c_badge == "KEPT" else "bad"
         bar_rows_html.append(
             f"<tr>"
             f"<td><code>{r['task_id']}</code></td>"
@@ -567,7 +567,7 @@ def generate_html_report(
 
   <h2>1. Real Pytest Log Compaction Across 20 Bug-Fix Tasks</h2>
   <table>
-    <thead><tr><th>Task</th><th>Raw Chars</th><th>Compacted Chars</th><th>Baseline clip(900) Keeps FAILED?</th><th>Compactor Keeps FAILED?</th><th>Raw (gray) vs Compacted (blue)</th></tr></thead>
+    <thead><tr><th>Task</th><th>Raw Chars</th><th>Compacted Chars</th><th>Baseline clip(900) Keeps Assertion?</th><th>Compactor Keeps Assertion?</th><th>Raw (gray) vs Compacted (blue)</th></tr></thead>
     <tbody>{''.join(bar_rows_html)}</tbody>
   </table>
 
